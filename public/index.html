@@ -3479,24 +3479,46 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
 
 function goToView(view){
   var nextHash='#'+String(view||'browse').replace(/^#/,'');
-  if(location.hash!==nextHash){
-    // Keep one in-app history entry instead of stacking every visited section.
-    history.replaceState({campusRentView:nextHash},'',location.pathname+location.search+nextHash);
+  var currentHash=location.hash||'#browse';
+  var nextUrl=location.pathname+location.search+nextHash;
+  if(currentHash!==nextHash){
+    if(nextHash==='#browse' && currentHash!=='#browse'){
+      // Return to the single Browse checkpoint instead of creating duplicate history entries.
+      history.back();
+      return;
+    }
+    if(currentHash==='#browse' && nextHash!=='#browse'){
+      // Keep Browse directly behind every in-app section.
+      history.pushState({campusRentView:nextHash},'',nextUrl);
+    }else{
+      // Switching sections replaces the current section; Back still returns to Browse.
+      history.replaceState({campusRentView:nextHash},'',nextUrl);
+    }
   }
   route();
 }
 
-// One navigation guard: Back from any section returns to Browse.
-// From Browse, the next Back remains the browser's normal Back action.
+// Keep one real Browse checkpoint behind the active section.
+// Back from a chat closes it to Inbox; the next Back returns to Browse;
+// only a further Back from Browse leaves the website.
 (function(){
-  history.replaceState({campusRentPrevious:true},'',location.href);
-  history.pushState({campusRentHome:true},'',location.href);
+  var initialHash=location.hash||'#browse';
+  var homeUrl=location.pathname+location.search+'#browse';
+  history.replaceState({campusRentHome:true},'',homeUrl);
+  if(initialHash!=='#browse'){
+    history.pushState({campusRentView:initialHash},'',location.pathname+location.search+initialHash);
+  }
   window.addEventListener('popstate',function(){
     if(activeDirectChatId&&$('.chat-layout')&&$('.chat-layout').classList.contains('chat-open')){
-      stopChatAutoRefresh();activeDirectChatId=null;setMobileInboxFullscreen(true);$('.chat-layout').classList.remove('chat-open');$('#chatForm').hidden=true;$('#chatHeader').textContent='Your conversations';renderConversations();history.pushState({campusRentHome:true},'',location.href);return;
-    }
-    if(location.hash!=='#browse'){
-      history.replaceState({campusRentHome:true},'',location.pathname+location.search+'#browse');
+      stopChatAutoRefresh();
+      activeDirectChatId=null;
+      setMobileInboxFullscreen(true);
+      $('.chat-layout').classList.remove('chat-open');
+      $('#chatForm').hidden=true;
+      $('#chatHeader').textContent='Your conversations';
+      renderConversations();
+      history.pushState({campusRentView:'#messages'},'',location.pathname+location.search+'#messages');
+      return;
     }
     route();
   });
