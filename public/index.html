@@ -3020,12 +3020,27 @@ function formatMessageTime(date) {
     month: 'short'
   });
 }
+function setMobileInboxFullscreen(open){
+  var view=$('#viewMsgs');
+  var mobile=window.matchMedia('(max-width: 760px)').matches;
+  var active=!!open&&mobile;
+  document.body.classList.toggle('chat-fullscreen',active);
+  document.body.classList.remove('chat-composing');
+  if(view){
+    view.classList.toggle('chat-screen-open',active);
+    view.classList.toggle('inbox-screen-open',active);
+  }
+  if(active)updateChatVisualViewport();
+}
 function setMobileChatFullscreen(open){
   var view=$('#viewMsgs');
   var mobile=window.matchMedia('(max-width: 760px)').matches;
   var active=!!open&&mobile;
   document.body.classList.toggle('chat-fullscreen',active);
-  if(view)view.classList.toggle('chat-screen-open',active);
+  if(view){
+    view.classList.toggle('chat-screen-open',active);
+    view.classList.remove('inbox-screen-open');
+  }
   if(!open)document.body.classList.remove('chat-composing');
   if(active)updateChatVisualViewport();
 }
@@ -3453,7 +3468,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
   if(space){$('#navSpace').setAttribute('aria-current','page');$('#navAdmin').hidden=!ui.adminNav;renderSpace();}
   else {ui.adminNav=false;$('#navAdmin').hidden=true;}
-  if(messages){$('#navMessages').setAttribute('aria-current','page');if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
+  if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
@@ -3477,7 +3492,7 @@ function goToView(view){
   history.pushState({campusRentHome:true},'',location.href);
   window.addEventListener('popstate',function(){
     if(activeDirectChatId&&$('.chat-layout')&&$('.chat-layout').classList.contains('chat-open')){
-      stopChatAutoRefresh();activeDirectChatId=null;setMobileChatFullscreen(false);$('.chat-layout').classList.remove('chat-open');$('#chatForm').hidden=true;$('#chatHeader').textContent='Your conversations';renderConversations();history.pushState({campusRentHome:true},'',location.href);return;
+      stopChatAutoRefresh();activeDirectChatId=null;setMobileInboxFullscreen(true);$('.chat-layout').classList.remove('chat-open');$('#chatForm').hidden=true;$('#chatHeader').textContent='Your conversations';renderConversations();history.pushState({campusRentHome:true},'',location.href);return;
     }
     if(location.hash!=='#browse'){
       history.replaceState({campusRentHome:true},'',location.pathname+location.search+'#browse');
@@ -3879,7 +3894,7 @@ case 'start-direct-chat':
 case 'back-to-chat-list':
   stopChatAutoRefresh();
   activeDirectChatId=null;
-  setMobileChatFullscreen(false);
+  setMobileInboxFullscreen(true);
   $('.chat-layout').classList.remove('chat-open');
   $('#chatForm').hidden=true;
   $('#chatHeader').textContent='Your conversations';
@@ -4230,3 +4245,36 @@ if(!navigator.onLine)showNetworkOffline();
 
 
 <style id="messages-embedded-layout-final">
+
+<style id="messages-inbox-fullscreen-final">
+@media(max-width:760px){
+ #viewMsgs.inbox-screen-open{
+  display:block!important;position:fixed!important;inset:var(--chat-vv-top,0px) 0 auto 0!important;
+  width:100vw!important;height:var(--chat-vv-height,100dvh)!important;min-height:0!important;
+  max-height:var(--chat-vv-height,100dvh)!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;z-index:20000!important;
+ }
+ #viewMsgs.inbox-screen-open>.wrap{
+  display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:env(safe-area-inset-top) 0 0!important;overflow:hidden!important;gap:0!important;
+ }
+ #viewMsgs.inbox-screen-open .messages-page-heading{display:none!important}
+ #viewMsgs.inbox-screen-open .chat-layout{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+ }
+ #viewMsgs.inbox-screen-open .chat-sidebar{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;border:0!important;
+  border-radius:0!important;overflow:hidden!important;
+ }
+ #viewMsgs.inbox-screen-open .chat-window{display:none!important}
+ #viewMsgs.inbox-screen-open #conversationList{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+}
+</style>
