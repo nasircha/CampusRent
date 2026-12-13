@@ -389,7 +389,7 @@
     border:0;border-radius:0;background:transparent;color:#c8c6bd;
     font-size:20px;line-height:1;transition:color .16s ease
   }
-  .mobile-bottom-nav .mbn-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-bottom-nav .mbn-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .mobile-bottom-nav a[aria-current=page],
   .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded=true]{color:var(--yellow);background:transparent}
   .mobile-bottom-nav a[aria-current=page] .mbn-icon,
@@ -1564,10 +1564,10 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <a href="#browse" data-mobile-view="browse"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg></span><span>Home</span></a>
-  <a href="#messages" data-mobile-view="messages"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v12H9l-5 3v-15Z"/><path d="M8 10h8M8 14h5"/></svg></span><span>Messages</span><span class="mbn-badge" id="mobileMessagesBadge" hidden></span></a>
+  <a href="#browse" data-mobile-view="browse"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.8 9-7.3 9 7.3"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.5 20v-6.2h5V20"/></svg></span><span>Home</span></a>
+  <a href="#messages" data-mobile-view="messages"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.6a8.2 8.2 0 0 1-8.3 8.1 8.8 8.8 0 0 1-3.7-.8L3.8 20l1.1-4a8 8 0 1 1 15.3-4.4Z"/><path d="M8.3 11.8h.1m3.6 0h.1m3.6 0h.1" stroke-width="2.4"/></svg></span><span>Messages</span><span class="mbn-badge" id="mobileMessagesBadge" hidden></span></a>
   <div class="mbn-menu-wrap">
-    <button type="button" class="mbn-menu-trigger" data-action="toggle-mobile-sections" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z"/></svg></span><span>Explore</span></button>
+    <button type="button" class="mbn-menu-trigger" data-action="toggle-mobile-sections" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z"/></svg></span><span>Explore</span></button>
     <div class="mbn-popup mbn-sections-popup" id="mobileSectionsMenu" hidden>
       <a href="#stays" data-mobile-view="stays">Hostel &amp; Flats</a>
       <a href="#assignments" data-mobile-view="assignments">Assignments</a>
@@ -1575,7 +1575,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     </div>
   </div>
   <div class="mbn-menu-wrap">
-    <button type="button" class="mbn-profile-trigger" data-action="toggle-mobile-profile" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c.7-3.3 3.1-5 6.5-5s5.8 1.7 6.5 5"/></svg></span><span>Profile</span></button>
+    <button type="button" class="mbn-profile-trigger" data-action="toggle-mobile-profile" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span><span>Profile</span></button>
     <div class="mbn-popup mbn-profile-popup" id="mobileProfileMenu" hidden>
       <button type="button" data-action="edit-profile">Profile details</button>
       <button type="button" data-action="open-admin" id="mobileAdminAction" hidden>Admin panel</button>
