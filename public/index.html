@@ -886,7 +886,42 @@ body.chat-fullscreen{overflow:auto!important}
 }
 @media(max-width:380px){#viewMsgs .conversation-item{gap:9px!important;padding:9px!important}#viewMsgs .conversation-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}}
 </style>
-</head><body>
+<style id="messages-scroll-final-fix">
+/* Inbox contact rows: distinct, readable student sections */
+#viewMsgs .chat-layout{align-items:stretch!important;min-height:560px!important}
+#viewMsgs .chat-sidebar{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important}
+#viewMsgs #conversationList{display:flex!important;flex-direction:column!important;gap:5px!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
+#viewMsgs .conversation-item{position:relative!important;display:grid!important;grid-template-columns:54px minmax(0,1fr) auto!important;align-items:center!important;min-height:82px!important;padding:11px 13px!important;border:1px solid #34342d!important;border-radius:13px!important;background:#1c1c19!important}
+#viewMsgs .conversation-item:hover{border-color:#5a513b!important;background:#24231e!important}
+#viewMsgs .conversation-item.active{border-color:#8b7748!important;background:#2a271f!important;box-shadow:inset 3px 0 #c1a568!important}
+#viewMsgs .conversation-copy{display:block!important;min-width:0!important}
+#viewMsgs .conversation-copy strong{font-size:14px!important;line-height:1.35!important}
+#viewMsgs .conversation-copy small{font-size:12px!important;line-height:1.4!important}
+#viewMsgs .conversation-time{align-self:start!important;padding-top:4px!important;white-space:nowrap!important}
+#viewMsgs .conversation-avatar{width:50px!important;height:50px!important;flex-basis:50px!important}
+#viewMsgs .chat-window{min-height:0!important}
+#viewMsgs .chat-messages{min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+@media(max-width:760px){
+ #viewMsgs{height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #viewMsgs>.wrap{height:auto!important;min-height:0!important;overflow:visible!important}
+ #viewMsgs .chat-layout{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #viewMsgs .chat-sidebar{display:flex!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+ #viewMsgs #conversationList{display:flex!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;gap:7px!important;padding:10px!important}
+ #viewMsgs .conversation-item{min-height:78px!important;grid-template-columns:48px minmax(0,1fr) auto!important;padding:10px 11px!important}
+ #viewMsgs .conversation-avatar{width:44px!important;height:44px!important;flex-basis:44px!important}
+ #viewMsgs .chat-window{display:none!important;width:100%!important;height:calc(100dvh - 210px)!important;min-height:380px!important;max-height:720px!important;overflow:hidden!important}
+ #viewMsgs .chat-layout.chat-open{height:calc(100dvh - 210px)!important;min-height:380px!important;max-height:720px!important;overflow:hidden!important}
+ #viewMsgs .chat-layout.chat-open .chat-sidebar{display:none!important}
+ #viewMsgs .chat-layout.chat-open .chat-window{display:flex!important;flex:1 1 auto!important;height:100%!important;min-height:0!important;max-height:none!important}
+ #viewMsgs .chat-messages{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+ #viewMsgs.chat-screen-open{position:static!important;inset:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}
+ #viewMsgs.chat-screen-open>.wrap{height:auto!important;min-height:0!important;overflow:visible!important}
+ #viewMsgs.chat-screen-open .chat-layout{height:calc(100dvh - 210px)!important;min-height:380px!important;max-height:720px!important;overflow:hidden!important}
+ #viewMsgs.chat-screen-open .chat-sidebar{display:none!important}
+ #viewMsgs.chat-screen-open .chat-window{display:flex!important;height:100%!important;min-height:0!important;max-height:none!important}
+ body.chat-fullscreen{height:auto!important;overflow:auto!important}
+}
+</style></head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
     <div class="loader-brand">Campus<span>Rent</span></div>
