@@ -366,39 +366,59 @@
 
 
 <style>
-/* Four-action mobile navigation; desktop header/nav remains untouched. */
+/* Instagram-inspired round mobile navigation; desktop header/nav remains untouched. */
 @media(max-width:700px){
-  body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+  body{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
   .mobile-bottom-nav{
-    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
-    align-items:stretch;gap:7px;left:9px;right:9px;
-    bottom:calc(8px + env(safe-area-inset-bottom,0px));
-    padding:8px;border:1px solid rgba(255,255,255,.13);
-    border-radius:16px;background:rgba(15,16,20,.97);
+    display:flex!important;justify-content:space-around;align-items:center;
+    gap:0;left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom,0px));
+    padding:8px 5px;border:1px solid rgba(255,255,255,.13);
+    border-radius:24px;background:rgba(15,16,20,.97);
     box-shadow:0 8px 30px rgba(0,0,0,.42);overflow:visible;
-    backdrop-filter:blur(16px);
+    backdrop-filter:blur(18px);
   }
   .mobile-bottom-nav>a,.mobile-bottom-nav .mbn-menu-wrap>button{
-    position:relative;display:flex;min-width:0;min-height:51px;
+    position:relative;display:flex;flex:1 1 0;min-width:0;min-height:65px;
     flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    padding:5px 2px;border:1px solid transparent;border-radius:10px;
+    padding:3px 1px;border:0;border-radius:12px;
     background:transparent;color:#b9bbc3;text-decoration:none;
-    font:700 10px var(--font-body);cursor:pointer;
+    font:600 10px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;
   }
-  .mobile-bottom-nav .mbn-icon{font-size:20px;line-height:1}
-  .mobile-bottom-nav a[aria-current=page]{color:var(--yellow);background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.25)}
-  .mobile-bottom-nav .mbn-badge{position:absolute;top:1px;right:calc(50% - 20px);min-width:17px;height:17px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid #101116;border-radius:99px;background:#d6a84f;color:#17130a;font-size:9px;font-weight:800}
+  .mobile-bottom-nav .mbn-icon{
+    display:grid;place-items:center;width:42px;height:42px;
+    border:1px solid rgba(255,255,255,.16);border-radius:50%;
+    background:#22232a;color:#e8e9ed;font-size:20px;line-height:1;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease;
+  }
+  .mobile-bottom-nav a[aria-current=page]{color:var(--yellow);background:transparent;border:0}
+  .mobile-bottom-nav a[aria-current=page] .mbn-icon,
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded=true] .mbn-icon{
+    color:var(--yellow);background:rgba(255,214,10,.13);
+    border:2px solid var(--yellow);transform:translateY(-2px);
+  }
+  .mobile-bottom-nav .mbn-menu-wrap{position:relative;flex:1 1 0;min-width:0}
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded=true]{color:var(--yellow);background:transparent}
+  .mobile-bottom-nav .mbn-menu-wrap>button[data-action="toggle-mobile-sections"] .mbn-icon{
+    background:var(--yellow);border-color:var(--yellow);color:#17130a;font-size:22px;
+  }
+  .mobile-bottom-nav .mbn-badge{
+    position:absolute;top:1px;left:calc(50% + 8px);min-width:17px;height:17px;
+    padding:0 4px;display:flex;align-items:center;justify-content:center;
+    border:2px solid #101116;border-radius:99px;background:#d6a84f;
+    color:#17130a;font-size:9px;font-weight:800
+  }
   .mobile-bottom-nav .mbn-badge[hidden]{display:none}
-  .mbn-menu-wrap{position:relative;min-width:0}
-  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded=true]{color:var(--yellow);background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.3)}
-  .mbn-popup{position:absolute;bottom:calc(100% + 13px);z-index:1100;display:grid;gap:6px;min-width:176px;padding:8px;border:1px solid #393a42;border-radius:13px;background:#191a20;box-shadow:0 12px 35px #0009}
+  .mbn-popup{position:absolute;bottom:calc(100% + 12px);z-index:1100;display:grid;gap:6px;min-width:176px;padding:8px;border:1px solid #393a42;border-radius:15px;background:#191a20;box-shadow:0 12px 35px #0009}
   .mbn-popup[hidden]{display:none!important}
   .mbn-sections-popup{left:50%;transform:translateX(-50%)}
   .mbn-profile-popup{right:0;min-width:155px}
-  .mbn-popup a,.mbn-popup button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:8px;background:#25262e;color:#f1f1f3;text-align:left;text-decoration:none;font:600 12px var(--font-body)}
+  .mbn-popup a,.mbn-popup button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:9px;background:#25262e;color:#f1f1f3;text-align:left;text-decoration:none;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif}
   .mbn-popup a:active,.mbn-popup button:active{background:rgba(255,214,10,.14);color:var(--yellow)}
 }
-</style>
+@media(max-width:380px){
+  .mobile-bottom-nav>a,.mobile-bottom-nav .mbn-menu-wrap>button{font-size:9px}
+  .mobile-bottom-nav .mbn-icon{width:38px;height:38px}
+}</style>
 
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
