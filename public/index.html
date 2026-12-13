@@ -1772,7 +1772,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
             <input id="directUserSearch" type="search" placeholder="Search student by Gmail username..." autocomplete="off">
             <div id="directSearchResults" aria-live="polite"></div>
           </div>
-          <div id="directRequests"></div>
           <div id="conversationList">
             <div class="chat-empty">
               <p>No conversations yet.</p>
@@ -1870,7 +1869,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </dialog>
 
 
-<dialog id="dlgMessageRequests" aria-labelledby="messageRequestsTitle"><div class="dlg request-dialog"><div class="dlg-head"><div><h2 id="messageRequestsTitle">Message requests</h2><p class="hint">Approve a request to start chatting.</p></div><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div><div id="messageRequestsList"></div></div></dialog>
 <dialog id="dlgProfile" aria-labelledby="profileTitle">
   <form id="profileForm" class="dlg profile-dialog" novalidate>
     <div class="dlg-head"><div><p class="profile-eyebrow">CAMPUSRENT ACCOUNT</p><h2 id="profileTitle">Your profile</h2></div><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>
@@ -1996,10 +1994,8 @@ function fmtDate(s){var d=new Date(s+'T00:00');return isNaN(d)?s:d.toLocaleDateS
 var token=localStorage.getItem(TOKEN_KEY)||'',state={user:null,items:[],rentals:[]};
 var ui={q:'',cat:'all',sort:'new',tab:'listings',authMode:'login',otpSent:false,pending:null,photoFiles:[],photoUrl:'',confirmDel:null,adminNav:false};
 async function api(path,opts){opts=opts||{};var headers=opts.headers||{};if(token)headers.Authorization='Bearer '+token;if(opts.body&&!(opts.body instanceof FormData))headers['Content-Type']='application/json';var controller=typeof AbortController!=='undefined'?new AbortController():null;var timeout=window.setTimeout(function(){if(controller)controller.abort()},15000);var request=Object.assign({},opts,{headers:headers});if(controller)request.signal=controller.signal;var res;try{res=await fetch(API+path,request)}catch(fetchError){if(fetchError&&fetchError.name==='AbortError')throw new Error('Server is taking too long. Please try again.');throw new Error('Could not connect. Check your internet and try again.')}finally{window.clearTimeout(timeout)}var data={};try{data=await res.json()}catch(e){}if(!res.ok){if(res.status===401&&token){token='';localStorage.removeItem(TOKEN_KEY);state.user=null;renderHeader()}throw new Error(data.error||'Request failed ('+res.status+')')}return data}
-var activeConversationId = null;
 var conversations = [];
 var directChats = [];
-var directRequests = [];
 var activeDirectChatId = null;
 var chatRefreshTimer = null;
 var chatRefreshBusy = false;
@@ -2029,7 +2025,6 @@ async function loadConversations() {
     var data = await api('/messages/direct');
     conversations = [];
     directChats = data.chats || [];
-    directRequests = [];
     if (list) list.dataset.loaded = 'true';
     renderConversations();
     updateNavNotificationBadges();
@@ -2122,7 +2117,6 @@ async function refreshNavNotifications(){
     }
     conversations=[];
     directChats=results[1].chats||[];
-    directRequests=[];
     detectNewMessages();
     if(location.hash==='#messages')markNavNotificationsSeen('messages');
     if(location.hash==='#my-space')markNavNotificationsSeen('space');
@@ -2211,7 +2205,6 @@ async function openDirectChat(id, silent) {
       $('#chatHeader').textContent='Personal message';
     }
     var data=await api('/messages/direct/'+encodeURIComponent(id)+'/messages');
-    activeConversationId=null;
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
     var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
@@ -2225,66 +2218,6 @@ async function openDirectChat(id, silent) {
     if(wasAtBottom) box.scrollTop=box.scrollHeight;
     if(!silent) await loadConversations();
   } catch(error) { if(!silent){$('#chatMessages').innerHTML='<p class="chat-placeholder">'+esc(error.message)+' <button class="btn btn-sm" type="button" data-action="retry-active-chat">Try again</button></p>';toast(error.message);} }
-}
-async function openConversation(id, silent) {
-  try {
-    activeDirectChatId=null;
-    var sameConversation = activeConversationId === id;
-    var chatBox = $('#chatMessages');
-    var wasAtBottom = !sameConversation ||
-      (chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 80);
-
-    if (!silent && !sameConversation && !activeDirectChatId && !activeConversationId) {
-      $('#chatHeader').textContent = 'Conversation';
-    }
-    var data = await api('/messages/' + encodeURIComponent(id) + '/messages');
-
-    activeConversationId = id;
-    if (!silent) startChatAutoRefresh();
-
-    var c = data.conversation;
-    var other = c.renterId === me().id
-      ? c.item.owner
-      : c.renter;
-
-    $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button><span>'+esc(other.name)+' · '+esc(c.item.title)+'</span>'; $('.chat-layout').classList.add('chat-open');
-
-    
-var messagesHtml = (data.messages || []).map(function(m) {
-  var mine = m.senderId === me().id;
-  var seen = mine && m.seenAt;
-
-  return `
-    <div class="chat-message-row ${mine ? 'mine' : 'other'}">
-      <div class="chat-bubble ${mine ? 'mine' : 'other'}">
-        <div class="chat-message-text">${esc(m.body)}</div>
-
-        <div class="chat-message-meta">
-          <small>${formatMessageTime(m.createdAt)}</small>
-
-          ${seen ? `
-            <span class="seen-indicator">
-              <span class="gold-dust dust-one"></span>
-              <span class="gold-dust dust-two"></span>
-              <span class="gold-dust dust-three"></span>
-              · ✦ Seen
-            </span>
-          ` : ''}
-        </div>
-      </div>
-    </div>`;
-}).join('') || '<p class="chat-placeholder">No messages yet. Say hello!</p>';
-    if (chatBox.innerHTML !== messagesHtml) chatBox.innerHTML = messagesHtml;
-
-    $('#chatForm').hidden = !!c.archivedAt;
-    if(c.archivedAt) chatBox.insertAdjacentHTML('beforeend','<p class="chat-placeholder rental-archived-note">This rental has been returned. Choose the item again from Browse to start messaging.</p>');
-    if (wasAtBottom) {
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-    if (!silent) await loadConversations();
-  } catch (error) {
-    if (!silent) { $('#chatMessages').innerHTML='<p class="chat-placeholder">'+esc(error.message)+' <button class="btn btn-sm" type="button" data-action="retry-active-chat">Try again</button></p>'; toast(error.message); }
-  }
 }
 
 var directSearchTimer = null;
@@ -2926,7 +2859,7 @@ document.addEventListener('click', async function(e) {
       try{await api('/stays/'+encodeURIComponent(id),{method:'DELETE'});await loadStays();toast('Your listing has been removed.')}catch(error){toast(error.message)}
       break;
     case 'stay-details': { var stay=stayData.find(function(x){return x.id===id}); if(stay){var mapUrl=stay.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stay.address));var gallery=stay.photos&&stay.photos.length?'<div class="stay-detail-gallery">'+stay.photos.map(function(p){return '<img class="stay-detail-photo" src="'+esc(p)+'" alt="'+esc(stay.title)+'">'}).join('')+'</div>':'<div class="stay-empty">No photos uploaded yet.</div>';var facilities=String(stay.facilities||'').split(/[,\\n]/).map(function(x){return x.trim()}).filter(Boolean);var tags=facilities.length?'<div class="stay-facility-tags">'+facilities.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'<p class="stay-meta">Facilities not added.</p>';var body='<div class="dlg-head"><h2 class="stay-detail-title">'+esc(stay.title)+'</h2><button type="button" class="x" data-action="close">&times;</button></div>'+gallery+'<p class="stay-type">'+esc(stay.type)+'</p><p class="stay-meta">⌖ '+esc(stay.address)+'</p><div class="stay-owner"><strong>Owner: '+esc(stay.ownerName||'Not provided')+'</strong></div><h3 style="margin-top:18px;font-size:15px">Facilities</h3>'+tags+(stay.gateTiming?'<p class="stay-gate-note">◷ '+esc(stay.gateTiming)+'</p>':'')+'<div class="stay-actions"><a class="btn btn-primary" href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">Open location in Maps</a>'+(stay.contactPhone?'<a class="btn stay-outline" href="https://wa.me/91'+String(stay.contactPhone).replace(/\D/g,'').slice(-10)+'" target="_blank" rel="noopener noreferrer">WhatsApp owner</a>':'')+'</div>';$('#itemBody').innerHTML=body;$('#dlgItem').showModal();}} break;
-    case 'retry-active-chat': if(activeDirectChatId)openDirectChat(activeDirectChatId);else if(activeConversationId)openConversation(activeConversationId); break;
+    case 'retry-active-chat': if(activeDirectChatId)openDirectChat(activeDirectChatId); break;
     case 'open-login':
       openAuth('login');
       break;
@@ -3095,7 +3028,7 @@ case 'start-direct-chat':
 
 case 'back-to-chat-list':
   stopChatAutoRefresh();
-  activeDirectChatId=null; activeConversationId=null;
+  activeDirectChatId=null;
   $('.chat-layout').classList.remove('chat-open');
   $('#chatForm').hidden=true;
   $('#chatHeader').textContent='Your conversations';
@@ -3276,7 +3209,6 @@ async function reconnectCampusRent(){
         if(me()&&location.hash==='#messages'){
           await loadConversations();
           if(activeDirectChatId)await openDirectChat(activeDirectChatId,true);
-          else if(activeConversationId)await openConversation(activeConversationId,true);
         }
         showNetworkOnline();
         return;
