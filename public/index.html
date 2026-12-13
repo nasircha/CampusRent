@@ -77,6 +77,9 @@
 .nav a{position:relative}
 .nav-alert-badge{position:absolute;top:-5px;right:-7px;width:9px;height:9px;padding:0;border:2px solid #111;border-radius:50%;background:#ef3340;font-size:0;line-height:0;box-shadow:0 0 0 1px rgba(239,51,64,.18)}
 .nav-alert-badge[hidden]{display:none}
+@keyframes campusMessageBlink{0%,100%{background:transparent;box-shadow:none}25%,75%{background:rgba(255,210,0,.18);box-shadow:0 0 0 7px rgba(255,210,0,.12)}50%{background:transparent;box-shadow:0 0 0 2px rgba(255,210,0,.06)}}
+#navMessages.message-nav-blink{border-radius:9px;animation:campusMessageBlink .65s ease-in-out 4}
+@media(prefers-reduced-motion:reduce){#navMessages.message-nav-blink{animation:none;outline:2px solid var(--yellow)}}
 #chatForm.is-sending button[type="submit"]{opacity:.65;pointer-events:none;cursor:wait}
 .item-rating-summary{display:block;margin-top:5px;color:#f5c518;font-size:12px;font-weight:700}.item-rating-summary span{color:var(--muted);font-weight:400}.item-rating-panel{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.item-rating-panel>div:first-child{font-size:15px}.item-rating-panel>div:first-child strong{color:#f5c518}.item-rating-panel>div:first-child span,.item-rating-panel small{color:var(--muted);font-size:12px}.rating-editor{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px}.rating-editor>div{display:flex;gap:3px}.rating-star{border:0;background:transparent;color:#777;font-size:25px;line-height:1;padding:2px;cursor:pointer}.rating-star.selected{color:#f5c518}.rating-login{border:0;padding:0;background:transparent;color:#f5c518;text-decoration:underline;cursor:pointer} .photo-previews{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.photo-preview-tile{min-width:0}.photo-preview-tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;border:1px solid var(--line)}.photo-preview-tile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.item-photo-thumbs{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 8px}.gallery-thumb{flex:0 0 64px;width:64px;height:64px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface);cursor:pointer}.gallery-thumb.active{border-color:var(--yellow)}.gallery-thumb img{width:100%;height:100%;object-fit:cover;display:block}@media(max-width:420px){.photo-previews{grid-template-columns:repeat(3,minmax(0,1fr))}}\n
 /* In-app Help Centre */
@@ -1861,6 +1864,10 @@ function detectNewMessages(){
     }
   });
   knownUnreadByChat=current;
+  if(fresh.length && location.hash!=='#messages'){
+    var nav=$('#navMessages');
+    if(nav){nav.classList.remove('message-nav-blink');void nav.offsetWidth;nav.classList.add('message-nav-blink');}
+  }
   fresh.forEach(function(x){messageNotification(x.name,x.body)});
 }
 var navRefreshInFlight=false;
@@ -1900,7 +1907,7 @@ function renderConversations() {
     var other=c.starterId===me().id?c.receiver:c.starter,last=c.messages&&c.messages[0];
     combined.push({id:c.id,type:'direct',other:other||{name:'Student'},title:'Personal chat',last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0});
   });
-  combined.sort(function(a,b){return new Date(b.updatedAt)-new Date(a.updatedAt)});
+  combined.sort(function(a,b){var at=a.last&&a.last.createdAt||a.updatedAt||a.createdAt;var bt=b.last&&b.last.createdAt||b.updatedAt||b.createdAt;return new Date(bt)-new Date(at)});
   if(!combined.length){
     list.innerHTML='<div class="inbox-empty"><strong>Your inbox is clear</strong><small>Start from a listed item or find a student by Gmail username.</small><button class="btn btn-primary" data-action="browse-from-chat">Browse items</button></div>';return;
   }
