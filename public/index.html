@@ -2611,7 +2611,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
             </div>
             <form id="chatForm" class="chat-composer" hidden>
               <input id="chatInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
-              <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><span>Send</span><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
+              <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
             </form>
           </section>
         </div>
@@ -3071,7 +3071,7 @@ async function openDirectChat(id, silent) {
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
     var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
-    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML=otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
+    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to inbox">‹</button>'+otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
     var html=(data.messages||[]).map(function(m){
       var mine=m.senderId===me().id;
       return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
@@ -4322,5 +4322,14 @@ if(!navigator.onLine)showNetworkOffline();
     z-index:999!important;
   }
   #viewMsgs.inbox-screen-open>.wrap{height:100%!important;max-height:100%!important}
+}
+</style>
+
+<style id="messages-icon-only-send-and-header-back">
+@media(max-width:760px){
+ #viewMsgs.chat-screen-open .chat-header{display:flex!important;align-items:center!important;gap:10px!important}
+ #viewMsgs.chat-screen-open .chat-back-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;margin:0 2px 0 0!important;border:1px solid #494332!important;border-radius:50%!important;background:#25241d!important;color:#e7c978!important;font-size:25px!important;line-height:1!important}
+ #viewMsgs .chat-send-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:46px!important;width:46px!important;height:44px!important;padding:0!important;gap:0!important}
+ #viewMsgs .chat-send-btn svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
 }
 </style>
