@@ -248,6 +248,39 @@
  .chat-composer{padding:10px!important}
 }
 
+
+/* Compact two-column marketplace cards on phones */
+@media (max-width: 700px) {
+  #viewBrowse .grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  #viewBrowse .card { min-width: 0; border-radius: 10px; }
+  #viewBrowse .card .img { aspect-ratio: 1.18 / 1; }
+  #viewBrowse .card .body { min-width: 0; padding: 8px 9px 10px; gap: 4px; }
+  #viewBrowse .card .t {
+    font-size: 13px; line-height: 1.3;
+    display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2; overflow: hidden;
+  }
+  #viewBrowse .card .m {
+    font-size: 10px; line-height: 1.35;
+    display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1; overflow: hidden;
+  }
+  #viewBrowse .card .item-rating-summary { font-size: 10px; margin-top: 2px; }
+  #viewBrowse .card .foot { gap: 4px; flex-wrap: wrap; align-items: center; }
+  #viewBrowse .card .lcd { font-size: 11px; }
+  #viewBrowse .card .pill { font-size: 9px; padding: 3px 5px; }
+}
+@media (max-width: 380px) {
+  #viewBrowse .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+  #viewBrowse .card .body { padding: 7px; }
+  #viewBrowse .card .m { font-size: 9px; }
+  #viewBrowse .card .lcd { font-size: 10px; }
+}
+
 </style></head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
