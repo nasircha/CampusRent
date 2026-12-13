@@ -136,6 +136,25 @@ router.patch('/requests/:id', async (req, res, next) => {
 });
 
 // Accepted personal chats.
+// Start a direct chat immediately; no approval or request workflow.
+router.post('/direct/start', async (req, res, next) => {
+  try {
+    const parsed = z.object({ userId: z.string().min(1) }).safeParse(req.body || {});
+    if (!parsed.success || parsed.data.userId === req.user.id)
+      return res.status(400).json({ error: 'Choose another student.' });
+    const target = await prisma.user.findFirst({
+      where: { id: parsed.data.userId, emailVerified: true, email: { endsWith: '@gmail.com' } },
+      select: { id: true }
+    });
+    if (!target) return res.status(404).json({ error: 'Verified Gmail account not found.' });
+    const pair = directChatPair(req.user.id, target.id);
+    const chat = await prisma.directChat.upsert({
+      where: { starterId_receiverId: pair }, create: pair, update: {}
+    });
+    res.status(200).json({ chat });
+  } catch (error) { next(error); }
+});
+
 router.get('/direct', async (req, res, next) => {
   try {
     await consolidateRentalConversations(req.user.id);
