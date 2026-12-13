@@ -3024,7 +3024,7 @@ function setMobileInboxFullscreen(open){
   var view=$('#viewMsgs');
   var mobile=window.matchMedia('(max-width: 760px)').matches;
   var active=!!open&&mobile;
-  document.body.classList.toggle('chat-fullscreen',active);
+  document.body.classList.remove('chat-fullscreen');
   document.body.classList.remove('chat-composing');
   if(view){
     view.classList.toggle('inbox-screen-open',active);
@@ -3045,7 +3045,8 @@ function setMobileChatFullscreen(open){
   if(active)updateChatVisualViewport();
 }
 function updateChatVisualViewport(){
-  if(!document.body.classList.contains('chat-fullscreen'))return;
+  var inboxOpen=!!document.querySelector('#viewMsgs.inbox-screen-open');
+  if(!document.body.classList.contains('chat-fullscreen')&&!inboxOpen)return;
   var vv=window.visualViewport;
   var height=vv?vv.height:window.innerHeight;
   var top=vv?Math.max(0,vv.offsetTop):0;
@@ -3070,7 +3071,7 @@ async function openDirectChat(id, silent) {
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
     var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
-    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button>'+otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
+    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML=otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
     var html=(data.messages||[]).map(function(m){
       var mine=m.senderId===me().id;
       return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
@@ -4305,5 +4306,21 @@ if(!navigator.onLine)showNetworkOffline();
 @media(max-width:760px){
  #viewMsgs.chat-screen-open .chat-header{padding:9px 14px!important}
  #viewMsgs.chat-screen-open .chat-composer{padding-left:10px!important;padding-right:10px!important}
+}
+</style>
+
+
+<style id="messages-inbox-navigation-loader-fix">
+@media(max-width:700px){
+  body:has(#appLoader:not(.is-hidden)) .mobile-bottom-nav{display:none!important}
+}
+@media(max-width:760px){
+  /* Inbox keeps the normal bottom navigation; only an opened chat hides it. */
+  #viewMsgs.inbox-screen-open{
+    height:calc(var(--chat-vv-height,100dvh) - 78px - env(safe-area-inset-bottom,0px))!important;
+    max-height:calc(var(--chat-vv-height,100dvh) - 78px - env(safe-area-inset-bottom,0px))!important;
+    z-index:999!important;
+  }
+  #viewMsgs.inbox-screen-open>.wrap{height:100%!important;max-height:100%!important}
 }
 </style>
