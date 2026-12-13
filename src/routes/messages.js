@@ -11,6 +11,43 @@ function directChatPair(a, b) {
   return a < b ? { starterId: a, receiverId: b } : { starterId: b, receiverId: a };
 }
 
+
+// Merge all item-specific conversations into one direct chat per student pair.
+// Archived conversations are skipped so copied messages are never duplicated.
+async function consolidateRentalConversations(userId) {
+  const rows = await prisma.conversation.findMany({
+    where: { archivedAt: null, OR: [{ renterId: userId }, { item: { ownerId: userId } }] },
+    include: { item: { select: { ownerId: true } }, messages: { orderBy: { createdAt: 'asc' } } }
+  });
+  const groups = new Map();
+  for (const row of rows) {
+    const otherId = row.renterId === userId ? row.item.ownerId : row.renterId;
+    if (otherId === userId) continue;
+    if (!groups.has(otherId)) groups.set(otherId, []);
+    groups.get(otherId).push(row);
+  }
+  for (const [otherId, chats] of groups) {
+    const pair = directChatPair(userId, otherId);
+    await prisma.$transaction(async tx => {
+      const direct = await tx.directChat.upsert({
+        where: { starterId_receiverId: pair }, create: pair, update: {}
+      });
+      for (const old of chats) {
+        for (const msg of old.messages) {
+          await tx.directChatMessage.create({
+            data: {
+              chatId: direct.id, senderId: msg.senderId, body: msg.body,
+              createdAt: msg.createdAt, seenAt: msg.seenAt
+            }
+          });
+        }
+        await tx.conversation.update({ where: { id: old.id }, data: { archivedAt: new Date() } });
+      }
+      await tx.directChat.update({ where: { id: direct.id }, data: { updatedAt: new Date() } });
+    });
+  }
+}
+
 // Search verified Gmail accounts by the part before @gmail.com.
 router.get('/users/search', async (req, res, next) => {
   try {
@@ -101,6 +138,7 @@ router.patch('/requests/:id', async (req, res, next) => {
 // Accepted personal chats.
 router.get('/direct', async (req, res, next) => {
   try {
+    await consolidateRentalConversations(req.user.id);
     const chats = await prisma.directChat.findMany({
       where: { OR: [{ starterId: req.user.id }, { receiverId: req.user.id }] },
       include: {
@@ -229,56 +267,39 @@ router.get('/', async (req, res, next) => {
 // Start or find a conversation for an item
 router.post('/', async (req, res, next) => {
   try {
-    const parsed = z.object({
-      itemId: z.string().min(1)
-    }).safeParse(req.body);
-
-    if (!parsed.success) {
-      return res.status(400).json({ error: 'Valid item ID is required.' });
-    }
-
+    const parsed = z.object({ itemId: z.string().min(1) }).safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Valid item ID is required.' });
     const item = await prisma.item.findUnique({
       where: { id: parsed.data.itemId },
-      select: { id: true, ownerId: true, status: true }
+      select: { id: true, title: true, ownerId: true, status: true }
     });
-
-    if (!item || item.status === 'deleted') {
-      return res.status(404).json({ error: 'Listing not found.' });
-    }
-
-    if (item.ownerId === req.user.id) {
-      return res.status(400).json({ error: 'You cannot message yourself.' });
-    }
-
-    const conversation = await prisma.conversation.upsert({
-      where: {
-        itemId_renterId: {
-          itemId: item.id,
-          renterId: req.user.id
+    if (!item || item.status === 'deleted') return res.status(404).json({ error: 'Listing not found.' });
+    if (item.ownerId === req.user.id) return res.status(400).json({ error: 'You cannot message yourself.' });
+    const pair = directChatPair(req.user.id, item.ownerId);
+    const chat = await prisma.$transaction(async tx => {
+      const direct = await tx.directChat.upsert({
+        where: { starterId_receiverId: pair }, create: pair, update: {}
+      });
+      const legacy = await tx.conversation.findMany({
+        where: { itemId: item.id, renterId: req.user.id, archivedAt: null },
+        include: { messages: { orderBy: { createdAt: 'asc' } } }
+      });
+      for (const old of legacy) {
+        for (const msg of old.messages) {
+          await tx.directChatMessage.create({
+            data: { chatId: direct.id, senderId: msg.senderId, body: msg.body, createdAt: msg.createdAt, seenAt: msg.seenAt }
+          });
         }
-      },
-      create: {
-        itemId: item.id,
-        renterId: req.user.id
-      },
-      update: { archivedAt: null },
-      include: {
-        item: {
-          select: {
-            id: true,
-            title: true,
-            photo: true,
-            ownerId: true,
-            owner: { select: { id: true, name: true, profilePhoto: true } }
-          }
-        }
+        await tx.conversation.update({ where: { id: old.id }, data: { archivedAt: new Date() } });
       }
+      await tx.directChatMessage.create({
+        data: { chatId: direct.id, senderId: req.user.id, body: 'I’m interested in your listing: ' + item.title }
+      });
+      await tx.directChat.update({ where: { id: direct.id }, data: { updatedAt: new Date() } });
+      return direct;
     });
-
-    res.status(200).json({ conversation });
-  } catch (error) {
-    next(error);
-  }
+    res.status(200).json({ chat });
+  } catch (error) { next(error); }
 });
 
 // Get messages in a conversation
