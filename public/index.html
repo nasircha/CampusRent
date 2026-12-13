@@ -307,7 +307,64 @@
   .messages-view{padding-bottom:14px!important}
 }
 
-</style></head><body>
+</style>
+<style>
+/* Mobile navigation gallery — mobile only; desktop navigation stays unchanged. */
+@media (max-width:700px){
+  body{padding-bottom:calc(154px + env(safe-area-inset-bottom,0px))!important}
+  .mobile-bottom-nav{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-rows:minmax(54px,auto);
+    gap:7px;
+    left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom,0px));
+    padding:9px;
+    overflow:visible;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:16px;
+    background:rgba(17,18,23,.97);
+    box-shadow:0 8px 32px rgba(0,0,0,.42);
+    backdrop-filter:blur(18px);
+  }
+  .mobile-bottom-nav a,.mobile-bottom-nav button{
+    min-width:0;width:100%;min-height:54px;flex:none;
+    flex-direction:row;gap:7px;padding:8px 5px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:10px;background:#202129;
+    color:#c5c6cc;font-size:10px;font-weight:700;
+    white-space:nowrap;
+  }
+  .mobile-bottom-nav .mbn-icon{
+    display:grid;place-items:center;flex:0 0 25px;
+    width:25px;height:25px;border-radius:7px;
+    background:rgba(255,255,255,.07);font-size:17px;
+  }
+  .mobile-bottom-nav a[aria-current=page]{
+    color:var(--yellow);background:rgba(255,214,10,.12);
+    border-color:rgba(255,214,10,.42);
+  }
+  .mobile-bottom-nav a[aria-current=page] .mbn-icon{
+    color:#17130a;background:var(--yellow);
+  }
+  .mobile-bottom-nav .mbn-add{
+    color:#17130a;background:var(--yellow);border-color:var(--yellow);
+  }
+  .mobile-bottom-nav .mbn-add .mbn-icon{
+    color:#17130a;background:rgba(20,18,0,.12);font-size:21px;
+  }
+  .mobile-bottom-nav .mbn-badge{
+    top:3px;right:5px;min-width:16px;height:16px;
+    border:1px solid #111217;font-size:9px;
+  }
+}
+@media(max-width:380px){
+  .mobile-bottom-nav{left:7px;right:7px;gap:5px;padding:7px}
+  .mobile-bottom-nav a,.mobile-bottom-nav button{font-size:9px;gap:4px;padding:7px 2px}
+  .mobile-bottom-nav .mbn-icon{flex-basis:22px;width:22px;height:22px}
+}
+</style>
+
+</head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
     <div class="loader-brand">Campus<span>Rent</span></div>
