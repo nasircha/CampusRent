@@ -2121,7 +2121,12 @@ function openItem(id) {
       btn += alreadyRequested ? '<button class="btn btn-primary" disabled>Request Sent</button>' : '<button class="btn btn-primary" data-action="rent" data-id="' + it.id + '">Request to Rent</button>';
       form = '<div class="two"><div class="field"><label for="iDays">Days</label><input id="iDays" type="number" min="1" max="30" value="3" inputmode="numeric"></div><div class="field"><label for="iStart">Pickup date</label><input id="iStart" type="date" min="' + today() + '" value="' + today() + '"></div></div><div class="field"><label for="iNote">Note to the owner <span class="opt">(optional)</span></label><input id="iNote" maxlength="120" placeholder="e.g. Need it for the Maths exam on Monday"></div><div class="sum" id="iSum" aria-live="polite"></div><p id="iErr" class="err" role="alert"></p>';
     }
-    if(it.contactMethod==='WHATSAPP' && it.whatsappNumber) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/91'+esc(it.whatsappNumber.replace(/\D/g,''))+'">WhatsApp seller</a>';
+    if(it.contactMethod==='WHATSAPP' && it.whatsappNumber) {
+      var waNumber = '91' + String(it.whatsappNumber).replace(/\D/g,'').replace(/^91/,'');
+      var waMessage = function(action) { return encodeURIComponent('Hi! I am interested in '+action+' your item "'+it.title+'". Is it available? Please share the details.'); };
+      if(canRent) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('renting')+'">WhatsApp to rent</a>';
+      if(canSell) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('buying')+'">WhatsApp to buy</a>';
+    }
     if(canSell && it.contactMethod!=='WHATSAPP') btn += '<button class="btn" data-action="buy-interest" data-id="'+it.id+'">I want to buy</button>';
   }
 
