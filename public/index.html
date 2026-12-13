@@ -2013,6 +2013,15 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 #dlgList.listing-mode-sell button[type="submit"]{background:#78b985;border-color:#78b985;color:#101b12}
 #dlgList.listing-mode-both #lSaleField{padding:10px;border:1px solid var(--line);border-radius:9px}
 
+
+/* Compact contact cards in the Messages inbox */
+#conversationList .conversation-item{min-height:58px!important;padding:8px 9px!important;margin:0 0 5px!important;gap:9px!important;border-radius:10px!important}
+#conversationList .conversation-avatar{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex-basis:36px!important;font-size:14px!important}
+#conversationList .conversation-copy{gap:2px!important}
+#conversationList .conversation-copy strong{font-size:12px!important;line-height:1.25!important}
+#conversationList .conversation-copy>span,#conversationList .conversation-copy small{font-size:10px!important;line-height:1.25!important}
+#conversationList .unread-badge{min-width:17px!important;height:17px!important;font-size:9px!important}
+@media(max-width:700px){#conversationList .conversation-item{min-height:54px!important;padding:7px 8px!important;margin-bottom:4px!important;gap:8px!important}#conversationList .conversation-avatar{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}}
 </style>
 
 <script>(function(){function sizeTopbar(){var h=document.querySelector(".top"),m=document.querySelector("main");if(h&&m)m.style.paddingTop=h.offsetHeight+"px"}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sizeTopbar);else sizeTopbar();window.addEventListener("load",sizeTopbar);window.addEventListener("resize",sizeTopbar);})();</script>
