@@ -4387,3 +4387,27 @@ if(!navigator.onLine)showNetworkOffline();
  #viewMsgs .chat-send-btn svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
 }
 </style>
+
+
+<style id="campusrent-fixed-navigation-both">
+/* Desktop: keep the main navigation pinned while the page and chat scroll. */
+@media (min-width: 701px) {
+  body > header.top {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1100 !important;
+    width: 100% !important;
+  }
+  body.chat-composing > header.top {
+    display: flex !important;
+    visibility: visible !important;
+  }
+}
+/* Mobile: retain the existing fixed bottom navigation. */
+@media (max-width: 700px) {
+  body > nav.mobile-bottom-nav {
+    position: fixed !important;
+    z-index: 1000 !important;
+  }
+}
+</style>
