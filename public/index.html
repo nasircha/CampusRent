@@ -2917,11 +2917,9 @@ document.addEventListener('click', async function(e) {
       token = '';
       localStorage.removeItem(TOKEN_KEY);
       stopChatAutoRefresh();
-      activeConversationId = null;
       activeDirectChatId = null;
       conversations = [];
       directChats = [];
-      directRequests = [];
       chatRefreshBusy = false;
       ui.pending = null;
       ui.confirmDel = null;
@@ -3140,7 +3138,6 @@ $('#itemBody').addEventListener('input',function(e){if(e.target.id==='iDays'){va
   if (e.key !== TOKEN_KEY || e.newValue !== null) return;
   token = '';
   stopChatAutoRefresh();
-  activeConversationId = null;
   conversations = [];
   chatRefreshBusy = false;
   ui.pending = null;
