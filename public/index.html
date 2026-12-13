@@ -2487,25 +2487,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </header>
 
 
-<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <a href="#browse" data-mobile-view="browse"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10.8 9-7.3 9 7.3"/><path d="M5.5 9.8V20h13V9.8"/><path d="M9.5 20v-6.2h5V20"/></svg></span><span>Home</span></a>
-  <a href="#messages" data-mobile-view="messages"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.6a8.2 8.2 0 0 1-8.3 8.1 8.8 8.8 0 0 1-3.7-.8L3.8 20l1.1-4a8 8 0 1 1 15.3-4.4Z"/><path d="M8.3 11.8h.1m3.6 0h.1m3.6 0h.1" stroke-width="2.4"/></svg></span><span>Messages</span><span class="mbn-badge" id="mobileMessagesBadge" hidden></span></a>
-  <div class="mbn-menu-wrap">
-    <button type="button" class="mbn-menu-trigger" data-action="toggle-mobile-sections" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.5 5.1-5.1 2.5 2.5-5.1 5.1-2.5Z"/></svg></span><span>Explore</span></button>
-    <div class="mbn-popup mbn-sections-popup" id="mobileSectionsMenu" hidden>
-      <a href="#stays" data-mobile-view="stays">Hostel &amp; Flats</a>
-      <a href="#assignments" data-mobile-view="assignments">Assignments</a>
-      <a href="#quick-print" data-mobile-view="quick-print">Quick Print</a>
-    </div>
-  </div>
-  <div class="mbn-menu-wrap">
-    <button type="button" class="mbn-profile-trigger" data-action="toggle-mobile-profile" aria-expanded="false"><span class="mbn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span><span>Profile</span></button>
-    <div class="mbn-popup mbn-profile-popup" id="mobileProfileMenu" hidden>
-      <button type="button" data-action="edit-profile">Profile details</button>
-      <button type="button" data-action="open-admin" id="mobileAdminAction" hidden>Admin panel</button>
-    </div>
-  </div>
-</nav>
+
 <main>
   <section id="viewBrowse">
     <div class="hero premium-hero">
@@ -4436,5 +4418,25 @@ if(!navigator.onLine)showNetworkOffline();
 @media(max-width:760px) {
   body.chat-fullscreen > nav.mobile-bottom-nav,
   body.chat-composing > nav.mobile-bottom-nav { display:none!important; }
+}
+</style>
+<style id="campusrent-mobile-nav-clean-fix">
+@media (max-width:700px) {
+  body { padding-bottom:0!important; }
+  body > nav.mobile-bottom-nav { display:none!important; }
+  header.top { position:sticky!important; top:0!important; z-index:1100!important; }
+  header.top > .wrap {
+    display:flex!important; flex-wrap:wrap!important; align-items:center!important;
+    gap:8px 12px!important; padding-top:8px!important; padding-bottom:8px!important;
+  }
+  header.top nav.nav {
+    display:flex!important; visibility:visible!important; width:100%!important;
+    flex:0 0 100%!important; order:3!important; min-width:0!important;
+    overflow-x:auto!important; overflow-y:hidden!important; white-space:nowrap!important;
+    gap:5px!important; padding:3px 0 5px!important; scrollbar-width:none!important;
+  }
+  header.top nav.nav::-webkit-scrollbar { display:none!important; }
+  header.top nav.nav a { display:inline-flex!important; flex:0 0 auto!important; padding:8px 10px!important; }
+  header.top .auth { margin-left:auto!important; }
 }
 </style>
