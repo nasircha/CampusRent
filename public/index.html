@@ -3305,3 +3305,39 @@ if(!navigator.onLine)showNetworkOffline();
 }
 @media(min-width:761px){.chat-back-btn{display:none!important}}
 </style>
+
+<style>
+/* CampusRent Messages — align messenger with the site's black / muted-gold theme */
+.messages-view{background:radial-gradient(ellipse at 80% 0,rgba(214,168,79,.045),transparent 34%),#10100D!important;color:#F0EFE8!important}
+.messages-page-heading h1,.chat-sidebar-head h2,.chat-header{color:#F0EFE8!important}
+.messages-page-heading p,.chat-sidebar-head p,.direct-search label{color:#A5A397!important}
+.chat-layout{gap:14px!important}
+.chat-sidebar,.chat-window{background:#171713!important;border:1px solid #343329!important;box-shadow:0 12px 34px rgba(0,0,0,.24)!important;border-radius:12px!important}
+.chat-sidebar-head,.direct-search,.inbox-tabs,.chat-header{border-color:#343329!important}
+.chat-sidebar-head,.chat-header{background:#171713!important}
+.direct-search input,.chat-composer input{background:#10100D!important;border:1px solid #403d30!important;color:#F0EFE8!important}
+.direct-search input::placeholder,.chat-composer input::placeholder{color:#8F8B7E!important}
+.direct-search input:focus,.chat-composer input:focus{border-color:#B49A56!important;box-shadow:0 0 0 2px rgba(180,154,86,.15)!important;outline:0!important}
+.inbox-tab,.inbox-tab.request-inbox-trigger{background:#22221C!important;border-color:#3A382D!important;color:#C9C5B8!important}
+.inbox-tab.active{background:#292923!important;border-color:#B49A56!important;color:#E7C978!important;box-shadow:inset 0 0 0 1px rgba(180,154,86,.12)!important}
+.conversation-item{background:transparent!important;color:#F0EFE8!important;border-color:transparent!important}
+.conversation-item:hover{background:#22221C!important;border-color:#3A382D!important}
+.conversation-item.active{background:rgba(180,154,86,.09)!important;border-color:rgba(180,154,86,.38)!important;box-shadow:inset 3px 0 0 #B49A56!important}
+.conversation-copy strong{color:#F0EFE8!important}
+.conversation-copy>span,.conversation-copy small{color:#A5A397!important}
+.conversation-avatar,.conversation-item:nth-child(3n) .conversation-avatar,.conversation-item:nth-child(4n) .conversation-avatar{background:#39372D!important;color:#E7C978!important}
+.unread-badge{background:#B49A56!important;color:#17150F!important}
+.chat-messages{background:#10100D!important}
+.chat-bubble.mine{background:#393222!important;border:1px solid #665735!important;color:#F0EFE8!important}
+.chat-bubble.other{background:#292923!important;border:1px solid #3B3A32!important;color:#F0EFE8!important}
+.chat-message-meta,.chat-message-meta small{color:#A5A397!important}
+.chat-composer{background:#171713!important;border-top:1px solid #343329!important}
+.chat-composer button,.chat-composer .btn{background:#B49A56!important;border:1px solid #B49A56!important;color:#17150F!important}
+.chat-composer button:hover,.chat-composer .btn:hover{background:#C5AA63!important}
+.chat-back-btn{background:#22221C!important;border-color:#494332!important;color:#E7C978!important}
+@media(max-width:760px){
+ .messages-view{background:#10100D!important}
+ .chat-layout{padding-left:14px!important;padding-right:14px!important}
+ .chat-layout.chat-open .chat-window{height:calc(100dvh - 185px)!important}
+}
+</style>
