@@ -2201,7 +2201,7 @@ async function openDirectChat(id, silent) {
     var same = activeDirectChatId === id;
     var box = $('#chatMessages');
     var wasAtBottom = !same || (box.scrollHeight-box.scrollTop-box.clientHeight<80);
-    if (!silent && !same && !activeDirectChatId && !activeConversationId) {
+    if (!silent && !same && !activeDirectChatId) {
       $('#chatHeader').textContent='Personal message';
     }
     var data=await api('/messages/direct/'+encodeURIComponent(id)+'/messages');
@@ -2604,7 +2604,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
   if(space){$('#navSpace').setAttribute('aria-current','page');$('#navAdmin').hidden=!ui.adminNav;renderSpace();}
   else {ui.adminNav=false;$('#navAdmin').hidden=true;}
-  if(messages){$('#navMessages').setAttribute('aria-current','page');if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeConversationId&&!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
+  if(messages){$('#navMessages').setAttribute('aria-current','page');if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
