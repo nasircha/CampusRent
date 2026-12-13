@@ -617,6 +617,46 @@
  #viewMsgs .conversation-item{flex-shrink:0!important}
 }
 </style>
+
+<style id="messages-whatsapp-clean">
+/* Clean WhatsApp-style inbox and chat: preserve CampusRent's black / muted-gold identity. */
+#viewMsgs .chat-layout{grid-template-columns:minmax(300px,380px) minmax(0,1fr)!important;gap:12px!important}
+#viewMsgs .chat-sidebar,#viewMsgs .chat-window{border:1px solid #302f27!important;border-radius:15px!important;box-shadow:none!important;background:#141410!important}
+#viewMsgs .chat-sidebar{background:#141410!important}
+#viewMsgs .direct-search{padding:14px 14px 13px!important;background:#191914!important;border-bottom:1px solid #2b2a22!important}
+#viewMsgs .direct-search label{display:block!important;margin:0 0 8px!important;color:#c0b99f!important;font-size:11px!important;font-weight:650!important;letter-spacing:.01em!important}
+#viewMsgs .direct-search input{width:100%!important;height:43px!important;border:1px solid #39372c!important;border-radius:10px!important;background:#22221c!important;color:#f1efe6!important}
+#viewMsgs .direct-search input::placeholder{color:#8d897b!important}
+#viewMsgs #conversationList{padding:6px!important;background:#141410!important}
+#viewMsgs .conversation-item{min-height:70px!important;margin:0!important;padding:10px 11px!important;border:0!important;border-bottom:1px solid #292820!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#viewMsgs .conversation-item:hover{background:#1d1d17!important}
+#viewMsgs .conversation-item.active{background:#25241b!important;border:0!important;box-shadow:inset 3px 0 #bda45d!important}
+#viewMsgs .conversation-avatar{background:#373329!important;color:#e2cd8b!important;font-size:16px!important;font-weight:700!important}
+#viewMsgs .conversation-item:nth-child(3n) .conversation-avatar,#viewMsgs .conversation-item:nth-child(4n) .conversation-avatar{background:#373329!important}
+#viewMsgs .conversation-copy strong{color:#f0eee5!important;font-size:13px!important}
+#viewMsgs .conversation-copy small{color:#a7a394!important;font-size:11px!important}
+#viewMsgs .conversation-time{color:#8f8b7d!important}
+#viewMsgs .unread-badge{min-width:18px!important;height:18px!important;background:#bda45d!important;color:#17160f!important}
+#viewMsgs .chat-window{background:#10100d!important}
+#viewMsgs .chat-header{background:#191914!important;border-bottom:1px solid #302f27!important;color:#f0eee5!important}
+#viewMsgs .chat-messages{background-color:#10100d!important;background-image:none!important}
+#viewMsgs .chat-bubble.mine{background:#51472d!important;color:#f6f0dc!important;border:1px solid #6c5e39!important;box-shadow:none!important}
+#viewMsgs .chat-bubble.other{background:#292923!important;border:1px solid #37362e!important;color:#f0eee5!important}
+#viewMsgs .chat-message-meta{color:#b8b29f!important}
+#viewMsgs .chat-composer{background:#191914!important;border-top:1px solid #302f27!important}
+#viewMsgs .chat-composer input{background:#292923!important;border:1px solid #3b392e!important;color:#f0eee5!important}
+#viewMsgs .chat-composer input::placeholder{color:#a5a08f!important}
+#viewMsgs .chat-composer .btn{min-width:48px!important;width:48px!important;height:44px!important;padding:0!important;border-radius:12px!important;background:#bda45d!important;color:#17160f!important}
+#viewMsgs .chat-back-btn{border-color:#494332!important;border-radius:50%!important;background:#292923!important;color:#e2cd8b!important}
+@media(max-width:760px){
+ #viewMsgs:not(.chat-screen-open) .chat-layout{height:calc(100dvh - 178px)!important;min-height:340px!important;padding:0 10px!important}
+ #viewMsgs:not(.chat-screen-open) .chat-sidebar{border-radius:13px!important}
+ #viewMsgs:not(.chat-screen-open) .direct-search{padding:12px!important}
+ #viewMsgs.chat-screen-open .chat-header{background:#191914!important}
+ #viewMsgs.chat-screen-open .chat-composer{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+}
+</style>
+
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
