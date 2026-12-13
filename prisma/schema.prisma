@@ -40,6 +40,10 @@ model Item {
   cat       String
   cond      String
   price     Int
+  listingType String @default("RENT")
+  salePrice Int?
+  contactMethod String @default("EMAIL")
+  whatsappNumber String @default("")
   deposit   Int      @default(0)
   loc       String
   desc      String   @default("")
