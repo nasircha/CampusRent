@@ -3022,10 +3022,26 @@ function formatMessageTime(date) {
 }
 function setMobileChatFullscreen(open){
   var view=$('#viewMsgs');
-  document.body.classList.remove('chat-fullscreen');
-  if(view)view.classList.toggle('chat-screen-open',!!open&&window.matchMedia('(max-width: 760px)').matches);
+  var mobile=window.matchMedia('(max-width: 760px)').matches;
+  var active=!!open&&mobile;
+  document.body.classList.toggle('chat-fullscreen',active);
+  if(view)view.classList.toggle('chat-screen-open',active);
   if(!open)document.body.classList.remove('chat-composing');
+  if(active)updateChatVisualViewport();
 }
+function updateChatVisualViewport(){
+  if(!document.body.classList.contains('chat-fullscreen'))return;
+  var vv=window.visualViewport;
+  var height=vv?vv.height:window.innerHeight;
+  var top=vv?Math.max(0,vv.offsetTop):0;
+  document.documentElement.style.setProperty('--chat-vv-height',Math.round(height)+'px');
+  document.documentElement.style.setProperty('--chat-vv-top',Math.round(top)+'px');
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',updateChatVisualViewport);
+  window.visualViewport.addEventListener('scroll',updateChatVisualViewport);
+}
+window.addEventListener('resize',updateChatVisualViewport);
 
 async function openDirectChat(id, silent) {
   try {
@@ -4100,5 +4116,22 @@ if(!navigator.onLine)showNetworkOffline();
 })();
 })();
 </script>
+
+
+<style id="messages-keyboard-stable-final">
+@media(max-width:760px){
+ body.chat-fullscreen{position:fixed!important;left:0!important;right:0!important;top:0!important;width:100%!important;height:var(--chat-vv-height,100dvh)!important;min-height:0!important;max-height:var(--chat-vv-height,100dvh)!important;margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important}
+ body.chat-fullscreen>.top,body.chat-fullscreen>.mobile-bottom-nav,body.chat-fullscreen>footer{display:none!important}
+ body.chat-fullscreen main{padding-top:0!important;padding-bottom:0!important;overflow:hidden!important}
+ #viewMsgs.chat-screen-open{display:block!important;position:fixed!important;left:0!important;right:0!important;top:var(--chat-vv-top,0px)!important;bottom:auto!important;width:100vw!important;height:var(--chat-vv-height,100dvh)!important;min-height:0!important;max-height:var(--chat-vv-height,100dvh)!important;margin:0!important;padding:0!important;overflow:hidden!important;z-index:20000!important}
+ #viewMsgs.chat-screen-open>.wrap{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;overflow:hidden!important}
+ #viewMsgs.chat-screen-open .chat-layout,#viewMsgs.chat-screen-open .chat-layout.chat-open{display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:0!important;gap:0!important;overflow:hidden!important}
+ #viewMsgs.chat-screen-open .chat-window{display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+ #viewMsgs.chat-screen-open .chat-header{position:relative!important;top:auto!important;z-index:5!important;display:flex!important;flex:0 0 58px!important;min-height:58px!important;max-height:58px!important}
+ #viewMsgs.chat-screen-open .chat-messages{display:flex!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+ #viewMsgs.chat-screen-open .chat-composer{position:relative!important;bottom:auto!important;z-index:5!important;display:flex!important;flex:0 0 auto!important;min-height:60px!important;margin:0!important;padding:8px 10px max(8px,env(safe-area-inset-bottom))!important}
+ #viewMsgs.chat-screen-open .chat-composer input{font-size:16px!important;min-width:0!important}
+}
+</style>
 
 </body></html>
