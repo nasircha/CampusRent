@@ -430,6 +430,57 @@
 }
 @media(max-width:380px){#viewMsgs .chat-layout{height:calc(100dvh - 152px)!important;padding:0 9px!important}}
 
+
+
+/* Messages: focused chat uses the full screen; only the message history scrolls */
+@media(max-width:760px){
+  body:has(#viewMsgs.chat-screen-open #chatInput:focus)>.top,
+  body:has(#viewMsgs.chat-screen-open #chatInput:focus)>.mobile-bottom-nav{
+    display:none!important;
+  }
+  body:has(#viewMsgs.chat-screen-open #chatInput:focus) main{padding-top:0!important}
+  #viewMsgs.chat-screen-open:has(#chatInput:focus){
+    position:fixed!important;inset:0!important;z-index:1000!important;
+    width:100%!important;height:100dvh!important;min-height:0!important;
+    max-height:100dvh!important;padding:0!important;margin:0!important;
+    overflow:hidden!important;background:#10100d!important;
+  }
+  #viewMsgs.chat-screen-open:has(#chatInput:focus)>.wrap{
+    width:100%!important;height:100dvh!important;min-height:0!important;
+    max-height:100dvh!important;margin:0!important;padding:0!important;
+  }
+  #viewMsgs.chat-screen-open:has(#chatInput:focus) .chat-layout{
+    height:100%!important;min-height:0!important;max-height:100%!important;
+  }
+  #viewMsgs.chat-screen-open .chat-header{
+    position:relative!important;z-index:2!important;flex:0 0 60px!important;
+    min-height:60px!important;background:#191912!important;
+  }
+  #viewMsgs.chat-screen-open .chat-messages{
+    flex:1 1 0!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #viewMsgs.chat-screen-open .chat-composer{
+    position:relative!important;z-index:2!important;flex:0 0 auto!important;
+    padding:9px 10px max(10px,env(safe-area-inset-bottom))!important;
+    background:#191912!important;
+  }
+}
+#viewMsgs .chat-bubble.mine{
+  background:#d9bd63!important;border:1px solid #e8cf7c!important;
+  color:#17150c!important;box-shadow:none!important;
+}
+#viewMsgs .chat-bubble.mine .chat-message-text{color:#17150c!important}
+#viewMsgs .chat-bubble.other{
+  background:#292a23!important;border:1px solid #48483b!important;color:#fffdf5!important;
+}
+#viewMsgs .chat-bubble.other .chat-message-text{color:#fffdf5!important}
+#viewMsgs .chat-message-meta{color:#655f4b!important}
+#viewMsgs .chat-bubble.other .chat-message-meta{color:#c4c0ae!important}
+#viewMsgs .chat-composer input{color:#fffdf5!important;caret-color:#e8cf7c!important}
+#viewMsgs .chat-composer input::placeholder{color:#b9b5a6!important;opacity:1!important}
+
 </style>
 <style>
 /* Mobile navigation gallery — mobile only; desktop navigation stays unchanged. */
