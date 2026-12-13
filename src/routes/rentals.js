@@ -38,7 +38,22 @@ router.post('/', async (req, res, next) => {
       const rental = await tx.rental.create({ data: { itemId, renterId: req.user.id, ownerId: item.ownerId, itemTitle: item.title, cat: item.cat, photo: item.photo, price: item.price, days, rent: days * item.price, deposit: item.deposit, start: date, note }, include: { renter: { select: { name: true, email: true } }, owner: { select: { name: true, email: true } } } });
       return { rental, duplicate: false };
     }, { isolationLevel: 'Serializable' });
-    res.status(result.duplicate ? 200 : 201).json({ rental: formatRental(result.rental), alreadyRequested: result.duplicate });
+    let emailSent = false;
+    if (!result.duplicate) {
+      const itemContact = await prisma.item.findUnique({ where: { id: itemId }, select: { contactMethod: true } });
+      if (itemContact && itemContact.contactMethod === 'EMAIL') {
+        try {
+          const { sendListingInterestEmail } = require('../services/email');
+          await sendListingInterestEmail(result.rental.owner.email, {
+            mode: 'rent', ownerName: result.rental.owner.name, itemTitle: result.rental.itemTitle,
+            buyerName: result.rental.renter.name, buyerEmail: result.rental.renter.email,
+            price: result.rental.price
+          });
+          emailSent = true;
+        } catch (mailError) { console.error('Rental request email failed:', mailError.message); }
+      }
+    }
+    res.status(result.duplicate ? 200 : 201).json({ rental: formatRental(result.rental), alreadyRequested: result.duplicate, emailSent });
   } catch (e) { if (e.code === 'P2034') return res.status(409).json({ error: 'The item availability changed. Refresh and try again.' }); next(e); }
 });
 router.patch('/:id/:action', async (req, res, next) => {
