@@ -1161,76 +1161,7 @@ body.chat-fullscreen{overflow:auto!important}
 }
 </style>
 
-<style id="campusrent-unified-desktop-navigation">
-/* One consistent bottom navigation on desktop and mobile */
-@media (min-width:701px) {
-  body { padding-bottom:104px!important; }
-  body > .top { display:none!important; }
-  .mobile-bottom-nav {
-    display:grid!important;
-    position:fixed!important;
-    z-index:900!important;
-    left:50%!important;
-    right:auto!important;
-    bottom:18px!important;
-    transform:translateX(-50%)!important;
-    width:min(720px,calc(100vw - 48px))!important;
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    gap:10px!important;
-    padding:10px!important;
-    border:1px solid rgba(180,154,86,.28)!important;
-    border-radius:16px!important;
-    background:rgba(17,18,15,.96)!important;
-    box-shadow:0 12px 38px rgba(0,0,0,.38)!important;
-    backdrop-filter:blur(18px)!important;
-  }
-  .mobile-bottom-nav > a,
-  .mobile-bottom-nav > .mbn-menu-wrap > button {
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    flex-direction:row!important;
-    gap:9px!important;
-    min-width:0!important;
-    min-height:48px!important;
-    padding:9px 12px!important;
-    border:1px solid rgba(255,255,255,.08)!important;
-    border-radius:10px!important;
-    background:#20211b!important;
-    color:#d0cdbf!important;
-    font-size:13px!important;
-    font-weight:700!important;
-    white-space:nowrap!important;
-  }
-  .mobile-bottom-nav .mbn-icon {
-    display:grid!important;
-    place-items:center!important;
-    flex:0 0 23px!important;
-    width:23px!important;
-    height:23px!important;
-  }
-  .mobile-bottom-nav .mbn-icon svg {
-    width:21px!important;height:21px!important;
-    fill:none!important;stroke:currentColor!important;
-    stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
-  }
-  .mobile-bottom-nav a:hover,
-  .mobile-bottom-nav button:hover {
-    border-color:rgba(214,184,95,.55)!important;
-    color:#f1d77c!important;
-  }
-  .mobile-bottom-nav .mbn-menu-wrap { min-width:0!important; }
-  .mobile-bottom-nav .mbn-popup {
-    bottom:calc(100% + 12px)!important;
-    top:auto!important;
-  }
-  body.chat-composing .mobile-bottom-nav,
-  body:has(#viewMsgs.chat-screen-open #chatInput:focus) .mobile-bottom-nav {
-    display:none!important;
-  }
-  body.chat-composing { padding-bottom:0!important; }
-}
-</style>
+
 
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
