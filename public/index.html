@@ -1381,6 +1381,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <a id="navQuickPrint" href="#quick-print">Quick Print</a>
   <a id="navMessages" href="#messages">Messages<span class="nav-alert-badge" id="messagesNavBadge" hidden></span></a>
   <a id="navAssignments" href="#assignments">Assignments</a>
+  <a id="navAdmin" href="#my-space" hidden>Admin</a>
 </nav>
     <div class="auth" id="authArea"></div>
   </div>
@@ -1715,7 +1716,7 @@ function catLabel(id){var c=CATS.find(function(x){return x.id===id});return c?c.
 function today(){var d=new Date(),off=d.getTimezoneOffset();return new Date(d.getTime()-off*60000).toISOString().slice(0,10)}
 function fmtDate(s){var d=new Date(s+'T00:00');return isNaN(d)?s:d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 var token=localStorage.getItem(TOKEN_KEY)||'',state={user:null,items:[],rentals:[]};
-var ui={q:'',cat:'all',sort:'new',tab:'listings',authMode:'login',otpSent:false,pending:null,photoFiles:[],photoUrl:'',confirmDel:null};
+var ui={q:'',cat:'all',sort:'new',tab:'listings',authMode:'login',otpSent:false,pending:null,photoFiles:[],photoUrl:'',confirmDel:null,adminNav:false};
 async function api(path,opts){opts=opts||{};var headers=opts.headers||{};if(token)headers.Authorization='Bearer '+token;if(opts.body&&!(opts.body instanceof FormData))headers['Content-Type']='application/json';var controller=typeof AbortController!=='undefined'?new AbortController():null;var timeout=window.setTimeout(function(){if(controller)controller.abort()},15000);var request=Object.assign({},opts,{headers:headers});if(controller)request.signal=controller.signal;var res;try{res=await fetch(API+path,request)}catch(fetchError){if(fetchError&&fetchError.name==='AbortError')throw new Error('Server is taking too long. Please try again.');throw new Error('Could not connect. Check your internet and try again.')}finally{window.clearTimeout(timeout)}var data={};try{data=await res.json()}catch(e){}if(!res.ok){if(res.status===401&&token){token='';localStorage.removeItem(TOKEN_KEY);state.user=null;renderHeader()}throw new Error(data.error||'Request failed ('+res.status+')')}return data}
 var activeConversationId = null;
 var conversations = [];
@@ -2392,7 +2393,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
-  else{$('#navBrowse').setAttribute('aria-current','page');renderBrowse();}
+  else{$('#navBrowse').setAttribute('aria-current','page');ui.adminNav=false;$('#navAdmin').hidden=true;renderBrowse();}
   window.scrollTo(0,0);
 }
 
@@ -2803,6 +2804,7 @@ case 'message-owner':
 
 case 'tab':
       ui.tab = el.getAttribute('data-tab');
+      if(['admin','stayApproval','printApproval','activity'].includes(ui.tab)){$('#navAdmin').hidden=false;}
       renderSpace();
       break;
 
