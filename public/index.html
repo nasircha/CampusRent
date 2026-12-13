@@ -1176,6 +1176,68 @@ body.chat-fullscreen{overflow:auto!important}
   header.top .auth .btn{white-space:nowrap!important;padding:9px 12px!important}
 }
 </style>
+
+<style id="campusrent-page-layout-consistency">
+/* Consistent page widths and spacing across every CampusRent section. */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;overflow-x:clip}
+body{width:100%;min-width:0;overflow-x:clip}
+main{display:block;width:100%;min-width:0;margin:0;padding:0}
+main>section{min-width:0}
+#viewBrowse>.wrap,
+#viewStays>.stay-centre,
+#viewQuickPrint>.quick-print-centre,
+#viewAssignments>.assignment-centre,
+#viewHelp>.help-centre{
+ width:min(100% - 40px,1180px);
+ margin-inline:auto;
+ min-width:0;
+}
+#viewStays.space,#viewQuickPrint.space,#viewAssignments.space,#viewHelp.space{
+ width:100%;min-height:calc(100dvh - 64px);
+}
+#viewStays .stay-centre,#viewQuickPrint .quick-print-centre,
+#viewAssignments .assignment-centre,#viewHelp .help-centre{
+ display:flex;flex-direction:column;gap:0;
+}
+#viewStays .stay-centre{max-width:1160px}
+#viewQuickPrint .quick-print-centre{max-width:1160px}
+#viewAssignments .assignment-centre{max-width:1120px}
+#viewHelp .help-centre{max-width:900px;padding-top:28px;padding-bottom:42px}
+#viewHelp .help-heading{margin-bottom:22px}
+#viewHelp .help-section{min-width:0}
+#viewStays .stay-hero,#viewQuickPrint .quick-print-hero,
+#viewAssignments .assignment-hero{min-width:0}
+#viewStays img,#viewQuickPrint img,#viewAssignments img,#viewHelp img{max-width:100%}
+#viewStays .stay-category-grid,#viewQuickPrint .quick-print-grid,
+#viewAssignments .assignment-grid{min-width:0}
+#viewStays .stay-category,#viewQuickPrint .quick-print-grid>*,
+#viewAssignments .assignment-card{min-width:0}
+@media(max-width:700px){
+ #viewBrowse>.wrap,#viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,
+ #viewAssignments>.assignment-centre,#viewHelp>.help-centre{
+  width:calc(100% - 28px);max-width:none;
+ }
+ #viewStays.space,#viewQuickPrint.space,#viewAssignments.space,#viewHelp.space{
+  min-height:calc(100dvh - 56px);
+ }
+ #viewStays.stay-page{padding:14px 0 28px}
+ #viewQuickPrint.quick-print-page{padding:14px 0 28px}
+ #viewAssignments.assignment-page{padding:14px 0 30px}
+ #viewHelp .help-centre{padding-top:18px;padding-bottom:28px}
+ #viewHelp .help-heading{margin-bottom:16px}
+ #viewHelp .help-section{margin:10px 0;padding:15px}
+ #viewHelp .help-steps{gap:12px}
+ #viewStays .stay-intro-row,#viewQuickPrint .quick-print-intro,
+ #viewAssignments .assignment-intro-row{gap:10px}
+ #viewStays .stay-category-grid,#viewQuickPrint .quick-print-grid,
+ #viewAssignments .assignment-grid{width:100%}
+}
+@media(max-width:420px){
+ #viewBrowse>.wrap,#viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,
+ #viewAssignments>.assignment-centre,#viewHelp>.help-centre{width:calc(100% - 24px)}
+}
+</style>
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
@@ -2624,8 +2686,8 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <div class="wrap help-centre">
       <div class="help-heading"><p class="help-kicker">CAMPUSRENT SUPPORT</p><h1>Help Centre</h1><p class="help-intro">CampusRent is a student-to-student marketplace for borrowing and lending useful campus items. Find something you need for classes or exams, or list an item you own and earn rent when another student borrows it.</p></div>
       <section class="help-section"><h2>How to create an account</h2><ol class="help-steps"><li><strong>Open Sign up</strong><p>Select Sign up in the top navigation.</p></li><li><strong>Enter your details</strong><p>Provide your full name, email address and a password with at least 8 characters. You can also add your college or university name.</p></li><li><strong>Verify your email</strong><p>Check your inbox or spam folder for the 6-digit OTP, enter it and submit.</p></li><li><strong>Start using CampusRent</strong><p>Once your email is verified, your account is created. Log in with your email and password whenever you return.</p></li></ol><p class="help-note">Keep your password private. Never share an email OTP or password with anyone.</p></section>
-      <section class="help-section"><h2>How to rent an item</h2><ol class="help-steps"><li><strong>Browse available items</strong><p>Explore the home page, use categories or search to find calculators, stationery, drafting tools, lab equipment, books, electronics and more.</p></li><li><strong>Check the listing</strong><p>Review photos, condition, daily rent, refundable deposit (if any), and pickup location.</p></li><li><strong>Send a rental request</strong><p>Choose your rental dates and submit a request. The owner can accept or decline it. A request is not confirmed until accepted.</p></li><li><strong>Coordinate and return</strong><p>Use Messages to agree on handover details. Return the item as agreed and coordinate with the owner to complete the return.</p></li></ol></section>
-      <section class="help-section"><h2>How to list an item and earn</h2><ol class="help-steps"><li><strong>Select List an item</strong><p>Log in and choose List an item.</p></li><li><strong>Add clear details</strong><p>Enter the item name, category, condition, daily rent, deposit (if applicable), pickup spot and description. Add up to five clear photos.</p></li><li><strong>Manage requests</strong><p>Open My space to review incoming rental requests. Accept or decline requests and use Messages to coordinate with the renter.</p></li><li><strong>Mark the item returned</strong><p>After the item is physically returned, mark the rental as returned so the listing can become available again.</p></li></ol></section>
+      <section class="help-section"><h2>How to rent an item</h2><ol class="help-steps"><li><strong>Browse available items</strong><p>Explore the home page, use categories or search to find calculators, stationery, drafting tools, lab equipment, books, electronics and more.</p></li><li><strong>Check the listing</strong><p>Review photos, condition, daily rent, refundable deposit (if any), and pickup location.</p></li><li><strong>Message the owner</strong><p>Open the item and select “Message about this item” to contact its owner directly. Agree on availability, rental dates and handover details in Messages before making arrangements.</p></li><li><strong>Coordinate and return</strong><p>Use Messages to agree on handover details. Return the item as agreed and coordinate with the owner to complete the return.</p></li></ol></section>
+      <section class="help-section"><h2>How to list an item and earn</h2><ol class="help-steps"><li><strong>Open My space</strong><p>Log in, open My space and choose the option to add an item.</p></li><li><strong>Add clear details</strong><p>Enter the item name, category, condition, daily rent, deposit (if applicable), pickup spot and description. Add up to five clear photos.</p></li><li><strong>Manage your listings</strong><p>Use My space to view and manage your listings. Open Messages to discuss an item directly with another student.</p></li><li><strong>Mark the item returned</strong><p>After the item is physically returned, mark the rental as returned so the listing can become available again.</p></li></ol></section>
       <section class="help-section"><h2>What else can I do?</h2><div class="help-grid"><article><h3>My space</h3><p>Manage your listings, incoming requests, outgoing rentals and rental activity.</p></article><article><h3>Messages</h3><p>Chat with other students to discuss item details, pickup, handover and return arrangements.</p></article><article><h3>Ratings</h3><p>Share a rating after a rental has been completed and the item returned.</p></article><article><h3>College discovery</h3><p>CampusRent is designed for students across colleges. Add your college to your profile to help show relevant campus listings.</p></article></div></section>
       <section class="help-section"><h2>Important things to know</h2><p>CampusRent helps students discover items and manage rental requests. Students should agree directly on handover, payment, deposits and return arrangements. Payments are not collected or held by CampusRent. Inspect an item at handover, agree on its condition and terms, and meet in a safe, suitable campus location.</p><p class="help-muted">CampusRent is currently in a testing phase, so features and the interface may change.</p></section>
       <section class="help-section"><h2>Need more information?</h2><p>If you have any questions, need help using CampusRent, or want to share a suggestion, feel free to contact us by email.</p><p><strong>Email:</strong> <a href="mailto:mdnasirhussain@gmail.com">mdnasirhussain@gmail.com</a></p></section>
