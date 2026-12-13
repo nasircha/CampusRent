@@ -3124,40 +3124,49 @@ $('#chatForm').addEventListener('submit', async function(e) {
   var input=$('#chatInput'), body=input.value.trim();
   if(!body)return;
   var directId=activeDirectChatId;
-  var chatKey='direct:'+directId;
-  var duplicateKey=chatKey+'|'+body;
+  var duplicateKey='direct:'+directId+'|'+body;
   var now=Date.now();
   if(duplicateKey===lastSuccessfulMessageKey && now-lastSuccessfulMessageAt<1800){input.value='';return;}
-  var endpoint='/messages/direct/'+encodeURIComponent(directId)+'/messages';
   messageSending=true;
-  $('#chatForm').classList.add('is-sending');
-  var sendButton=$('#chatForm button[type="submit"]');
+  var form=$('#chatForm'), sendButton=form.querySelector('button[type="submit"]');
+  form.classList.add('is-sending');
   sendButton.disabled=true;
   input.value='';
-  input.focus();
   var pending=document.createElement('div');
   pending.className='chat-message-row mine';
   pending.innerHTML='<div class="chat-bubble mine"><div class="chat-message-text"></div><div class="chat-message-meta"><small>Sending…</small></div></div>';
   pending.querySelector('.chat-message-text').textContent=body;
-  var box=$('#chatMessages');box.appendChild(pending);box.scrollTop=box.scrollHeight;
-  try{
-    await api(endpoint,{method:'POST',body:JSON.stringify({body:body})});
+  var box=$('#chatMessages');
+  box.appendChild(pending);
+  box.scrollTop=box.scrollHeight;
+  try {
+    var result=await api('/messages/direct/'+encodeURIComponent(directId)+'/messages',{
+      method:'POST',body:JSON.stringify({body:body})
+    });
     lastSuccessfulMessageKey=duplicateKey;
     lastSuccessfulMessageAt=Date.now();
-    pending.remove();
-    // Fetch only the active thread; avoid reloading inbox + requests after every send.
-    if(directId && activeDirectChatId===directId) await openDirectChat(directId,true);
-    // Refresh inbox list in the background without delaying the sender.
+    if(activeDirectChatId===directId) {
+      var message=result.message||{};
+      var stamp=message.createdAt?formatMessageTime(message.createdAt):formatMessageTime(new Date().toISOString());
+      pending.querySelector('.chat-message-meta').innerHTML='<small>'+esc(stamp)+'</small>';
+      if(directMessageCache[directId]) {
+        directMessageCache[directId].messages=directMessageCache[directId].messages||[];
+        directMessageCache[directId].messages.push(message);
+      }
+      box.scrollTop=box.scrollHeight;
+    } else {
+      pending.remove();
+    }
     loadConversations().catch(function(){});
     input.focus();
-  }catch(error){
+  } catch(error) {
     pending.remove();
     input.value=body;
-    toast(error.message);
+    toast('Message not sent: '+error.message);
     input.focus();
-  }finally{
+  } finally {
     messageSending=false;
-    $('#chatForm').classList.remove('is-sending');
+    form.classList.remove('is-sending');
     sendButton.disabled=false;
   }
 });
@@ -3188,58 +3197,38 @@ function renderBrowse(){renderReadout();renderKeys();renderGrid()}
 function openItem(id) {
   var it = itemById(id);
   if (!it) return;
-
   var u = me();
   var own = u && it.ownerId === u.id;
-  var rented = it.status === 'rented';
-  var canRent = it.listingType === 'RENT' || it.listingType === 'BOTH';
-  var canSell = it.listingType === 'SELL' || it.listingType === 'BOTH';
-  var btn = '';
-  var form = '';
-
-  var messageBtn = '';
-
-  if (!own) {
-    messageBtn = u
-      ? '<button class="btn" data-action="message-owner" data-id="' + it.id + '">Message Owner</button>'
-      : '<button class="btn" data-action="open-login">Log in to message owner</button>';
-  }
-
-  if (own) {
-    btn = '<button class="btn" disabled>This is your listing</button>';
-  } else if (rented || it.status === 'paused') {
-    btn = '<button class="btn" disabled>Currently unavailable</button>';
-  } else if (!u) {
-    btn = '<button class="btn btn-primary" data-action="rent-login" data-id="' + it.id + '">' + (canSell && !canRent ? 'Log in to buy' : 'Log in to continue') + '</button>';
-  } else {
-    var alreadyRequested = !!state.rentals.some(function(r){return r.itemId===it.id && r.renterId===u.id && r.status==='pending'});
-    if(canRent){
-      btn += alreadyRequested ? '<button class="btn btn-primary" disabled>Request Sent</button>' : '<button class="btn btn-primary" data-action="rent" data-id="' + it.id + '">Request to Rent</button>';
-      form = '<div class="two"><div class="field"><label for="iDays">Days</label><input id="iDays" type="number" min="1" max="30" value="3" inputmode="numeric"></div><div class="field"><label for="iStart">Pickup date</label><input id="iStart" type="date" min="' + today() + '" value="' + today() + '"></div></div><div class="field"><label for="iNote">Note to the owner <span class="opt">(optional)</span></label><input id="iNote" maxlength="120" placeholder="e.g. Need it for the Maths exam on Monday"></div><div class="sum" id="iSum" aria-live="polite"></div><p id="iErr" class="err" role="alert"></p>';
-    }
-    if(it.contactMethod==='WHATSAPP' && it.whatsappNumber) {
-      var waNumber = '91' + String(it.whatsappNumber).replace(/\D/g,'').replace(/^91/,'');
-      var waMessage = function(action) { return encodeURIComponent('Hi! I am interested in '+action+' your item "'+it.title+'". Is it available? Please share the details.'); };
-      if(canRent) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('renting')+'">WhatsApp to rent</a>';
-      if(canSell) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('buying')+'">WhatsApp to buy</a>';
-    }
-    if(canSell && it.contactMethod!=='WHATSAPP') btn += '<button class="btn btn-primary" data-action="buy-interest" data-id="'+it.id+'">Buy</button>';
-  }
-
+  var photos = it.photos && it.photos.length ? it.photos : (it.photo ? [it.photo] : []);
+  var messageBtn = own
+    ? '<button class="btn" disabled>This is your listing</button>'
+    : (u
+      ? '<button class="btn btn-primary" data-action="message-owner" data-id="' + esc(it.id) + '">Message about this item</button>'
+      : '<button class="btn btn-primary" data-action="open-login">Log in to message</button>');
+  var gallery = photos.length
+    ? '<img id="itemGalleryMain" src="' + esc(photos[0]) + '" alt="' + esc(it.title) + '">'
+    : '<span class="ph">' + phSvg(it.cat) + '</span>';
+  var thumbs = photos.length > 1
+    ? '<div class="item-photo-thumbs" aria-label="Product photos">' + photos.map(function(src,index) {
+        return '<button type="button" class="gallery-thumb ' + (index===0?'active':'') + '" data-action="gallery-photo" data-id="' + esc(it.id) + '" data-index="' + index + '" aria-label="Show photo ' + (index+1) + '"><img src="' + esc(src) + '" alt=""></button>';
+      }).join('') + '</div>'
+    : '';
   $('#itemBody').innerHTML =
     '<div class="dlg-head"><h2>' + esc(it.title) + '</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>' +
-    '<div class="dimg">' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length?'<img id="itemGalleryMain" src="'+esc(photos[0])+'" alt="'+esc(it.title)+'">':'<span class="ph">'+phSvg(it.cat)+'</span>'})() + '</div>' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length>1?'<div class="item-photo-thumbs" aria-label="Product photos">'+photos.map(function(src,index){return '<button type="button" class="gallery-thumb '+(index===0?'active':'')+'" data-action="gallery-photo" data-id="'+esc(it.id)+'" data-index="'+index+'" aria-label="Show photo '+(index+1)+'"><img src="'+esc(src)+'" alt=""></button>'}).join('')+'</div>':''})() +
-    '<div class="facts">'+(it.listingType!=='SELL'?'<span class="lcd">'+inr(it.price)+'/day</span>':'')+(it.listingType!=='RENT'?'<span class="lcd">'+inr(it.salePrice)+' · Buy</span>':'')+(it.listingType!=='SELL'?'<span class="pill">Deposit '+inr(it.deposit)+'</span>':'')+'<span class="pill">'+(it.listingType==='SELL'?'For sale':'For rent')+'</span><span class="pill">'+esc(it.cond)+'</span><span class="pill">'+esc(catLabel(it.cat))+'</span></div>' +
+    '<div class="dimg">' + gallery + '</div>' + thumbs +
+    '<div class="facts">' +
+      (it.listingType!=='SELL' ? '<span class="lcd">' + inr(it.price) + '/day</span>' : '') +
+      (it.listingType!=='RENT' ? '<span class="lcd">' + inr(it.salePrice) + ' · Buy</span>' : '') +
+      (it.listingType!=='SELL' ? '<span class="pill">Deposit ' + inr(it.deposit) + '</span>' : '') +
+      '<span class="pill">' + (it.listingType==='SELL'?'For sale':it.listingType==='BOTH'?'Rent + Sell':'For rent') + '</span>' +
+      '<span class="pill">' + esc(it.cond) + '</span><span class="pill">' + esc(catLabel(it.cat)) + '</span></div>' +
     (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') +
     '<p class="muted">Pickup: ' + esc(it.loc) + '<br>Listed by ' + esc(it.ownerName) + '</p>' +
-    '<div class="item-rating-panel"><div><strong>★ '+(Number(it.ratingAverage)||0).toFixed(1)+'</strong> · '+Number(it.ratingCount||0)+' ratings</div><small>'+Number(it.usersUsedCount||0)+' students have rented this item</small><div id="itemRatingPanel"></div></div>' +
-    form + messageBtn + btn;
-
+    '<div class="item-rating-panel"><div><strong>★ ' + (Number(it.ratingAverage)||0).toFixed(1) + '</strong> · ' + Number(it.ratingCount||0) + ' ratings</div><small>' + Number(it.usersUsedCount||0) + ' students have rented this item</small><div id="itemRatingPanel"></div></div>' +
+    '<div class="item-contact-actions">' + messageBtn + '</div>';
   var dlg = $('#dlgItem');
   if (!dlg.open) dlg.showModal();
   loadItemRating(it.id);
-
-  if (form && canRent) updateSum(it);
 }
 
 async function loadItemRating(id){
