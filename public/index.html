@@ -3060,30 +3060,52 @@ if(window.visualViewport){
 }
 window.addEventListener('resize',updateChatVisualViewport);
 
+var directMessageCache = Object.create(null);
+function renderDirectMessages(data, box) {
+  var html=(data.messages||[]).map(function(m){
+    var mine=m.senderId===me().id;
+    return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
+  }).join('')||'<p class="chat-placeholder">No messages yet. Say hello!</p>';
+  box.innerHTML=html;
+}
 async function openDirectChat(id, silent) {
   var requestId=++chatOpenRequestId;
-  try {
-    var same = activeDirectChatId === id;
-    var box = $('#chatMessages');
-    var wasAtBottom = !same || (box.scrollHeight-box.scrollTop-box.clientHeight<80);
-    if (!silent && !same && !activeDirectChatId) {
-      $('#chatHeader').textContent='Personal message';
-    }
-    var data=await api('/messages/direct/'+encodeURIComponent(id)+'/messages');
-    if(requestId!==chatOpenRequestId || (silent && activeDirectChatId!==id)) return;
+  var same=activeDirectChatId===id;
+  var box=$('#chatMessages');
+  var wasAtBottom=!same||(box.scrollHeight-box.scrollTop-box.clientHeight<80);
+  if(!silent){
     activeDirectChatId=id;
-    if(!silent) startChatAutoRefresh();
-    var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
-    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML=otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
-    var html=(data.messages||[]).map(function(m){
-      var mine=m.senderId===me().id;
-      return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
-    }).join('')||'<p class="chat-placeholder">No messages yet. Say hello!</p>';
-    if(box.innerHTML!==html) box.innerHTML=html;
+    var cached=directMessageCache[id];
+    if(cached) renderDirectMessages(cached,box);
+    else box.innerHTML='<p class="chat-placeholder">Loading messages…</p>';
+    var chat=directChats.find(function(item){return item.id===id});
+    var otherName=chat&&((chat.starterId===me().id&&chat.receiver&&chat.receiver.name)||(chat.receiverId===me().id&&chat.starter&&chat.starter.name));
+    var otherPhoto=chat&&((chat.starterId===me().id&&chat.receiver&&chat.receiver.profilePhoto)||(chat.receiverId===me().id&&chat.starter&&chat.starter.profilePhoto));
+    var avatar=otherPhoto?'<img src="'+esc(otherPhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName||'S').trim().charAt(0).toUpperCase())+'</span>';
+    $('#chatHeader').innerHTML=avatar+'<span class="chat-header-copy"><strong>'+esc(otherName||'Student')+'</strong><small>CampusRent student</small></span>';
+    $('.chat-layout').classList.add('chat-open');
+    setMobileChatFullscreen(true);
     $('#chatForm').hidden=false;
-    if(wasAtBottom) box.scrollTop=box.scrollHeight;
-    if(!silent) await loadConversations();
-  } catch(error) { if(!silent){$('#chatMessages').innerHTML='<p class="chat-placeholder">'+esc(error.message)+' <button class="btn btn-sm" type="button" data-action="retry-active-chat">Try again</button></p>';toast(error.message);} }
+    startChatAutoRefresh();
+  }
+  try {
+    var data=await api('/messages/direct/'+encodeURIComponent(id)+'/messages');
+    if(requestId!==chatOpenRequestId || activeDirectChatId!==id) return;
+    directMessageCache[id]=data;
+    var name=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
+    var other=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{};
+    var photo=other.profilePhoto?'<img src="'+esc(other.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(name).trim().charAt(0).toUpperCase()||'S')+'</span>';
+    $('#chatHeader').innerHTML=photo+'<span class="chat-header-copy"><strong>'+esc(name)+'</strong><small>CampusRent student</small></span>';
+    renderDirectMessages(data,box);
+    $('#chatForm').hidden=false;
+    if(wasAtBottom)box.scrollTop=box.scrollHeight;
+    if(!silent)loadConversations();
+  } catch(error) {
+    if(requestId===chatOpenRequestId && activeDirectChatId===id && !silent){
+      box.innerHTML='<p class="chat-placeholder">'+esc(error.message)+' <button class="btn btn-sm" type="button" data-action="retry-active-chat">Try again</button></p>';
+      toast(error.message);
+    }
+  }
 }
 
 var directSearchTimer = null;
