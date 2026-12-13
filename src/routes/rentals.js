@@ -34,6 +34,7 @@ router.post('/', async (req, res, next) => {
 
       const item = await tx.item.findUnique({ where: { id: itemId } });
       if (!item || item.status !== 'available') throw Object.assign(new Error('This item is no longer available.'), { status: 409 });
+      if (item.listingType === 'SELL') throw Object.assign(new Error('This listing is for sale, not rent.'), { status: 400 });
       if (item.ownerId === req.user.id) throw Object.assign(new Error('You cannot request your own listing.'), { status: 400 });
       const rental = await tx.rental.create({ data: { itemId, renterId: req.user.id, ownerId: item.ownerId, itemTitle: item.title, cat: item.cat, photo: item.photo, price: item.price, days, rent: days * item.price, deposit: item.deposit, start: date, note }, include: { renter: { select: { name: true, email: true } }, owner: { select: { name: true, email: true } } } });
       return { rental, duplicate: false };
