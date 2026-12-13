@@ -1894,11 +1894,11 @@ function renderConversations() {
   var previousScroll=list.scrollTop, combined=[];
   conversations.forEach(function(c){
     var other=c.renterId===me().id?c.item.owner:c.renter,last=c.messages&&c.messages[0];
-    combined.push({id:c.id,type:'rental',other:other,title:c.item.title,last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0,archived:!!c.archivedAt});
+    combined.push({id:c.id,type:'rental',other:other||{name:'Student'},title:(c.item&&c.item.title)||'Rental conversation',last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0,archived:!!c.archivedAt});
   });
   directChats.forEach(function(c){
     var other=c.starterId===me().id?c.receiver:c.starter,last=c.messages&&c.messages[0];
-    combined.push({id:c.id,type:'direct',other:other,title:'Personal chat',last:last,updatedAt:c.updatedAt||c.createdAt,unread:0});
+    combined.push({id:c.id,type:'direct',other:other||{name:'Student'},title:'Personal chat',last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0});
   });
   combined.sort(function(a,b){return new Date(b.updatedAt)-new Date(a.updatedAt)});
   if(!combined.length){
@@ -1910,7 +1910,7 @@ function renderConversations() {
     var preview=x.last?x.last.body:(x.archived?'Rental returned · choose item to message again':'You are connected');
     var initial=String(x.other&&x.other.name||'S').trim().charAt(0).toUpperCase()||'S';
     var avatar=x.other&&x.other.profilePhoto?'<img src="'+esc(x.other.profilePhoto)+'" alt="">':esc(initial);
-    return '<button class="conversation-item '+(active?'active':'')+'" data-action="'+(x.type==='rental'?'open-conversation':'open-direct-chat')+'" data-id="'+esc(x.id)+'"><span class="conversation-avatar" aria-hidden="true">'+avatar+'</span><span class="conversation-copy"><strong>'+esc(x.other.name)+' '+badge+'</strong><span>'+esc(x.title)+'</span><small>'+esc(preview)+'</small></span></button>';
+    return '<button class="conversation-item '+(active?'active':'')+'" data-action="'+(x.type==='rental'?'open-conversation':'open-direct-chat')+'" data-id="'+esc(x.id)+'"><span class="conversation-avatar" aria-hidden="true">'+avatar+'</span><span class="conversation-copy"><strong>'+esc(x.other&&x.other.name||'Student')+' '+badge+'</strong><span>'+esc(x.title||'Chat')+'</span><small>'+esc(preview)+'</small></span></button>';
   }).join('');
   list.scrollTop=previousScroll;
 }
@@ -1980,7 +1980,8 @@ async function openDirectChat(id, silent) {
     activeConversationId=null;
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
-    $('#chatHeader').textContent=data.other.name+' · Personal message';
+    var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
+    $('#chatHeader').textContent=otherName+' · Personal chat';
     var html=(data.messages||[]).map(function(m){
       var mine=m.senderId===me().id;
       return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
