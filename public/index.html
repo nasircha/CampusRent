@@ -3027,8 +3027,8 @@ function setMobileInboxFullscreen(open){
   document.body.classList.toggle('chat-fullscreen',active);
   document.body.classList.remove('chat-composing');
   if(view){
-    view.classList.toggle('chat-screen-open',active);
     view.classList.toggle('inbox-screen-open',active);
+    view.classList.remove('chat-screen-open');
   }
   if(active)updateChatVisualViewport();
 }
@@ -4243,8 +4243,6 @@ if(!navigator.onLine)showNetworkOffline();
 }
 </style>
 
-
-<style id="messages-embedded-layout-final">
 
 <style id="messages-inbox-fullscreen-final">
 @media(max-width:760px){
