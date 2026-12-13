@@ -655,6 +655,33 @@
  #viewMsgs.chat-screen-open .chat-header{background:#191914!important}
  #viewMsgs.chat-screen-open .chat-composer{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
 }
+
+/* Compact messenger sizing */
+#viewMsgs .messages-page-heading{max-width:1160px!important;margin-bottom:10px!important}
+#viewMsgs .chat-layout{width:100%!important;max-width:1160px!important;height:62dvh!important;min-height:440px!important;max-height:650px!important;grid-template-columns:300px minmax(0,1fr)!important;gap:10px!important;padding:0 12px!important}
+#viewMsgs .chat-sidebar,#viewMsgs .chat-window{border-radius:12px!important}
+#viewMsgs .direct-search{padding:10px 11px!important}
+#viewMsgs .direct-search input{height:38px!important}
+#viewMsgs .conversation-item{min-height:60px!important;padding:8px 9px!important}
+#viewMsgs .conversation-avatar{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+#viewMsgs .chat-header{flex-basis:54px!important;min-height:54px!important;padding:9px 13px!important;font-size:15px!important}
+#viewMsgs .chat-messages{padding:15px 16px!important}
+#viewMsgs .chat-bubble{max-width:min(70%,480px)!important;padding:9px 12px!important;font-size:13px!important;line-height:1.4!important}
+#viewMsgs .chat-composer{padding:8px 10px!important}
+#viewMsgs .chat-composer input{min-height:40px!important;height:40px!important;font-size:14px!important}
+#viewMsgs .chat-composer .btn{height:40px!important;min-height:40px!important;width:44px!important;min-width:44px!important}
+@media(max-width:760px){
+ #viewMsgs:not(.chat-screen-open) .chat-layout{height:58dvh!important;min-height:320px!important;max-height:560px!important;padding:0 10px!important}
+ #viewMsgs:not(.chat-screen-open) .direct-search{padding:9px 10px!important}
+ #viewMsgs:not(.chat-screen-open) .conversation-item{min-height:58px!important}
+ #viewMsgs.chat-screen-open .chat-header{flex-basis:52px!important;min-height:52px!important}
+ #viewMsgs.chat-screen-open .chat-messages{padding:12px 11px!important}
+ #viewMsgs.chat-screen-open .chat-bubble{max-width:82%!important;padding:8px 10px!important;font-size:13px!important}
+ #viewMsgs.chat-screen-open .chat-composer input{height:40px!important;min-height:40px!important}
+}
+@media(min-width:761px) and (max-width:1050px){
+ #viewMsgs .chat-layout{grid-template-columns:270px minmax(0,1fr)!important}
+}
 </style>
 
 </head><body>
