@@ -2007,9 +2007,9 @@ var chatRefreshBusy = false;
 function startChatAutoRefresh() {
   stopChatAutoRefresh();
   chatRefreshTimer = setInterval(function() {
-    if (location.hash !== '#messages' || (!activeConversationId && !activeDirectChatId) || chatRefreshBusy) return;
+    if (location.hash !== '#messages' || !activeDirectChatId || chatRefreshBusy) return;
     chatRefreshBusy = true;
-    (activeDirectChatId ? openDirectChat(activeDirectChatId, true) : openConversation(activeConversationId, true)).finally(function() {
+    openDirectChat(activeDirectChatId, true).finally(function() {
       chatRefreshBusy = false;
     });
   }, 3000);
@@ -2024,18 +2024,18 @@ function stopChatAutoRefresh() {
 
 async function loadConversations() {
   var list = $('#conversationList');
-  if (list && !list.dataset.loaded && !list.children.length) list.innerHTML = '<div class="chat-empty">Your conversations will appear here.</div>';
-  var endpoints = ['/messages','/messages/direct'];
-  var results = await Promise.all(endpoints.map(async function(path){try{return {ok:true,data:await api(path)}}catch(error){return {ok:false,error:error}}}));
-  conversations = results[0].ok ? (results[0].data.conversations || []) : [];
-  directChats = results[1].ok ? (results[1].data.chats || []) : [];
-  directRequests = [];
-  if (list) {
-    list.dataset.loaded = 'true';
-    if (!results.some(function(r){return r.ok;})) list.innerHTML = '<div class="chat-empty">Messages could not load. <button class="btn btn-sm" type="button" data-action="retry-messages">Try again</button></div>';
-    else if (results.some(function(r){return !r.ok;})) list.insertAdjacentHTML('beforeend','<div class="chat-load-note">Some chats could not load. <button class="btn btn-sm" type="button" data-action="retry-messages">Retry</button></div>');
+  if (list && !list.dataset.loaded) list.innerHTML = '<div class="chat-empty">Loading conversations...</div>';
+  try {
+    var data = await api('/messages/direct');
+    conversations = [];
+    directChats = data.chats || [];
+    directRequests = [];
+    if (list) list.dataset.loaded = 'true';
+    renderConversations();
+    updateNavNotificationBadges();
+  } catch (error) {
+    if (list) list.innerHTML = '<div class="inbox-empty"><strong>Messages could not load</strong><small>'+esc(error.message||'Check your connection and try again.')+'</small><button class="btn btn-primary" data-action="retry-messages">Try again</button></div>';
   }
-  renderConversations();renderDirectRequests();updateNavNotificationBadges();
 }
 
 function navSeenKey(type){
@@ -2045,12 +2045,17 @@ var pendingRentalCount=null;
 function navNotificationCount(type){
   if(type==='messages'){
     var unreadUsers={};
-    conversations.forEach(function(c){if(Number(c.unreadCount)>0){var other=c.renterId===me().id?c.item&&c.item.owner:c.renter;var id=other&&other.id||c.renterId;unreadUsers[id]=true;}});
-    directChats.forEach(function(c){if(Number(c.unreadCount)>0){var other=c.starterId===me().id?c.receiver:c.starter;var id=other&&other.id||c.id;unreadUsers[id]=true;}});
+    directChats.forEach(function(c){
+      if(Number(c.unreadCount)>0){
+        var other=c.starterId===me().id?c.receiver:c.starter;
+        unreadUsers[other&&other.id||c.id]=true;
+      }
+    });
     return Object.keys(unreadUsers).length;
   }
   return pendingRentalCount===null?state.rentals.filter(function(r){return r.ownerId===me().id&&r.status==='pending'}).length:pendingRentalCount;
 }
+
 function markNavNotificationsSeen(type){
   if(!me())return;
   try{localStorage.setItem(navSeenKey(type),String(navNotificationCount(type)))}catch(error){}
@@ -2082,14 +2087,6 @@ function messageNotification(title,body){
 }
 function detectNewMessages(){
   var current={},fresh=[];
-  conversations.forEach(function(c){
-    var count=Number(c.unreadCount)||0,key='rental:'+c.id;
-    current[key]=count;
-    if(knownUnreadByChat&&count>(knownUnreadByChat[key]||0)){
-      var m=c.messages&&c.messages[0],sender=c.renterId===me().id?c.item.owner:c.renter;
-      fresh.push({name:sender&&sender.name||'New message',body:m&&m.body||'You have a new message'});
-    }
-  });
   directChats.forEach(function(c){
     var count=Number(c.unreadCount)||0,key='direct:'+c.id;
     current[key]=count;
@@ -2105,13 +2102,17 @@ function detectNewMessages(){
   }
   fresh.forEach(function(x){messageNotification(x.name,x.body)});
 }
+
 var navRefreshInFlight=false;
 async function refreshNavNotifications(){
   if(!me()||navRefreshInFlight||document.hidden)return;
   navRefreshInFlight=true;
   try{
     var onMySpace=location.hash==='#my-space';
-    var results=await Promise.all([api(onMySpace?'/bootstrap':'/rentals/notifications'),api('/messages'),api('/messages/direct'),api('/messages/requests')]);
+    var results=await Promise.all([
+      api(onMySpace?'/bootstrap':'/rentals/notifications'),
+      api('/messages/direct')
+    ]);
     if(!me())return;
     if(onMySpace){
       state.rentals=results[0].rentals||state.rentals;
@@ -2119,48 +2120,45 @@ async function refreshNavNotifications(){
     }else{
       pendingRentalCount=Number(results[0].pendingCount)||0;
     }
-    conversations=results[1].conversations||[];
-    directChats=results[2].chats||[];
-    directRequests=results[3].requests||[];
+    conversations=[];
+    directChats=results[1].chats||[];
+    directRequests=[];
     detectNewMessages();
     if(location.hash==='#messages')markNavNotificationsSeen('messages');
     if(location.hash==='#my-space')markNavNotificationsSeen('space');
     updateNavNotificationBadges();
-    if(location.hash==='#messages'){renderConversations();renderDirectRequests();}
+    if(location.hash==='#messages')renderConversations();
     if(location.hash==='#my-space')renderSpace();
   }catch(error){/* Keep the last known notification counts while offline. */}
   finally{navRefreshInFlight=false;}
 }
+
 function renderConversations() {
   var list=$('#conversationList'); if(!list)return;
-  var previousScroll=list.scrollTop, combined=[];
-  conversations.forEach(function(c){
-    var other=c.renterId===me().id?c.item.owner:c.renter,last=c.messages&&c.messages[0];
-    combined.push({id:c.id,type:'rental',other:other||{name:'Student'},title:(c.item&&c.item.title)||'Rental conversation',last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0,archived:!!c.archivedAt});
+  var previousScroll=list.scrollTop;
+  var chats=directChats.slice().sort(function(a,b){
+    var at=a.messages&&a.messages[0]&&a.messages[0].createdAt||a.updatedAt||a.createdAt;
+    var bt=b.messages&&b.messages[0]&&b.messages[0].createdAt||b.updatedAt||b.createdAt;
+    return new Date(bt)-new Date(at);
   });
-  directChats.forEach(function(c){
-    var other=c.starterId===me().id?c.receiver:c.starter,last=c.messages&&c.messages[0];
-    combined.push({id:c.id,type:'direct',other:other||{name:'Student'},title:'Personal chat',last:last,updatedAt:c.updatedAt||c.createdAt,unread:c.unreadCount||0});
-  });
-  combined.sort(function(a,b){var at=a.last&&a.last.createdAt||a.updatedAt||a.createdAt;var bt=b.last&&b.last.createdAt||b.updatedAt||b.createdAt;return new Date(bt)-new Date(at)});
-  if(!combined.length){
-    list.innerHTML='<div class="inbox-empty"><strong>Your inbox is clear</strong><small>Start from a listed item or find a student by Gmail username.</small><button class="btn btn-primary" data-action="browse-from-chat">Browse items</button></div>';return;
+  if(!chats.length){
+    list.innerHTML='<div class="inbox-empty"><strong>Your inbox is clear</strong><small>Start a conversation from an item or search a student by Gmail username.</small><button class="btn btn-primary" data-action="browse-from-chat">Browse items</button></div>';
+    return;
   }
-  list.innerHTML=combined.map(function(x){
-    var active=x.type==='rental'?activeConversationId===x.id:activeDirectChatId===x.id;
-    var badge=x.unread?'<span class="unread-badge">'+x.unread+'</span>':'';
-    var preview=x.last?x.last.body:(x.archived?'Rental returned · choose item to message again':'You are connected');
-    var initial=String(x.other&&x.other.name||'S').trim().charAt(0).toUpperCase()||'S';
-    var avatar=x.other&&x.other.profilePhoto?'<img src="'+esc(x.other.profilePhoto)+'" alt="">':esc(initial);
-    var time=x.last&&x.last.createdAt?formatMessageTime(x.last.createdAt):formatMessageTime(x.updatedAt||new Date());
-    return '<button class="conversation-item '+(active?'active':'')+'" data-action="'+(x.type==='rental'?'open-conversation':'open-direct-chat')+'" data-id="'+esc(x.id)+'"><span class="conversation-avatar" aria-hidden="true">'+avatar+'</span><span class="conversation-copy"><strong>'+esc(x.other&&x.other.name||'Student')+' '+badge+'</strong><small>'+esc(preview)+'</small></span><time class="conversation-time">'+esc(time)+'</time></button>';
+  list.innerHTML=chats.map(function(c){
+    var other=c.starterId===me().id?c.receiver:c.starter;
+    var last=c.messages&&c.messages[0];
+    var badge=c.unreadCount?'<span class="unread-badge">'+c.unreadCount+'</span>':'';
+    var name=other&&other.name||'Student';
+    var initial=String(name).trim().charAt(0).toUpperCase()||'S';
+    var avatar=other&&other.profilePhoto?'<img src="'+esc(other.profilePhoto)+'" alt="">':esc(initial);
+    var preview=last?last.body:'You are connected';
+    var time=last&&last.createdAt?formatMessageTime(last.createdAt):formatMessageTime(c.updatedAt||c.createdAt);
+    return '<button class="conversation-item '+(activeDirectChatId===c.id?'active':'')+'" data-action="open-direct-chat" data-id="'+esc(c.id)+'"><span class="conversation-avatar" aria-hidden="true">'+avatar+'</span><span class="conversation-copy"><strong>'+esc(name)+' '+badge+'</strong><small>'+esc(preview)+'</small></span><time class="conversation-time">'+esc(time)+'</time></button>';
   }).join('');
   list.scrollTop=previousScroll;
 }
-function renderDirectRequests() {
-  var el=$('#directRequests');if(!el)return;
-  el.innerHTML='<div class="inbox-tabs"><span class="inbox-tab active">All Chats <b>'+ (conversations.length+directChats.length) +'</b></span></div>';
-}
+
 async function searchDirectUsers(value) {
   var box = $('#directSearchResults');
   var q = String(value||'').trim().toLowerCase();
@@ -2301,17 +2299,15 @@ var lastSuccessfulMessageKey = '';
 var lastSuccessfulMessageAt = 0;
 $('#chatForm').addEventListener('submit', async function(e) {
   e.preventDefault();
-  if (messageSending || (!activeConversationId && !activeDirectChatId)) return;
+  if (messageSending || !activeDirectChatId) return;
   var input=$('#chatInput'), body=input.value.trim();
   if(!body)return;
-  var directId=activeDirectChatId, rentalId=activeConversationId;
-  var chatKey=(directId?'direct:':'rental:')+(directId||rentalId);
+  var directId=activeDirectChatId;
+  var chatKey='direct:'+directId;
   var duplicateKey=chatKey+'|'+body;
   var now=Date.now();
   if(duplicateKey===lastSuccessfulMessageKey && now-lastSuccessfulMessageAt<1800){input.value='';return;}
-  var endpoint=directId
-    ? '/messages/direct/'+encodeURIComponent(directId)+'/messages'
-    : '/messages/'+encodeURIComponent(rentalId)+'/messages';
+  var endpoint='/messages/direct/'+encodeURIComponent(directId)+'/messages';
   messageSending=true;
   $('#chatForm').classList.add('is-sending');
   var sendButton=$('#chatForm button[type="submit"]');
@@ -2330,7 +2326,6 @@ $('#chatForm').addEventListener('submit', async function(e) {
     pending.remove();
     // Fetch only the active thread; avoid reloading inbox + requests after every send.
     if(directId && activeDirectChatId===directId) await openDirectChat(directId,true);
-    else if(rentalId && activeConversationId===rentalId) await openConversation(rentalId,true);
     // Refresh inbox list in the background without delaying the sender.
     loadConversations().catch(function(){});
     input.focus();
@@ -3083,11 +3078,7 @@ document.addEventListener('click', async function(e) {
       goToView('browse');
       break;
 
-   case 'open-conversation':
-  await openConversation(id);
-  break;
-
-case 'open-direct-chat':
+   case 'open-direct-chat':
   await openDirectChat(id);
   break;
 
@@ -3104,7 +3095,11 @@ case 'start-direct-chat':
 
 case 'back-to-chat-list':
   stopChatAutoRefresh();
+  activeDirectChatId=null; activeConversationId=null;
   $('.chat-layout').classList.remove('chat-open');
+  $('#chatForm').hidden=true;
+  $('#chatHeader').textContent='Your conversations';
+  renderConversations();
   break;
 
 case 'message-owner':
