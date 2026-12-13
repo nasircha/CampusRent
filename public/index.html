@@ -364,6 +364,42 @@
 }
 </style>
 
+
+<style>
+/* Four-action mobile navigation; desktop header/nav remains untouched. */
+@media(max-width:700px){
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))!important}
+  .mobile-bottom-nav{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:stretch;gap:7px;left:9px;right:9px;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));
+    padding:8px;border:1px solid rgba(255,255,255,.13);
+    border-radius:16px;background:rgba(15,16,20,.97);
+    box-shadow:0 8px 30px rgba(0,0,0,.42);overflow:visible;
+    backdrop-filter:blur(16px);
+  }
+  .mobile-bottom-nav>a,.mobile-bottom-nav .mbn-menu-wrap>button{
+    position:relative;display:flex;min-width:0;min-height:51px;
+    flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    padding:5px 2px;border:1px solid transparent;border-radius:10px;
+    background:transparent;color:#b9bbc3;text-decoration:none;
+    font:700 10px var(--font-body);cursor:pointer;
+  }
+  .mobile-bottom-nav .mbn-icon{font-size:20px;line-height:1}
+  .mobile-bottom-nav a[aria-current=page]{color:var(--yellow);background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.25)}
+  .mobile-bottom-nav .mbn-badge{position:absolute;top:1px;right:calc(50% - 20px);min-width:17px;height:17px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:2px solid #101116;border-radius:99px;background:#d6a84f;color:#17130a;font-size:9px;font-weight:800}
+  .mobile-bottom-nav .mbn-badge[hidden]{display:none}
+  .mbn-menu-wrap{position:relative;min-width:0}
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded=true]{color:var(--yellow);background:rgba(255,214,10,.1);border-color:rgba(255,214,10,.3)}
+  .mbn-popup{position:absolute;bottom:calc(100% + 13px);z-index:1100;display:grid;gap:6px;min-width:176px;padding:8px;border:1px solid #393a42;border-radius:13px;background:#191a20;box-shadow:0 12px 35px #0009}
+  .mbn-popup[hidden]{display:none!important}
+  .mbn-sections-popup{left:50%;transform:translateX(-50%)}
+  .mbn-profile-popup{right:0;min-width:155px}
+  .mbn-popup a,.mbn-popup button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:9px 11px;border:0;border-radius:8px;background:#25262e;color:#f1f1f3;text-align:left;text-decoration:none;font:600 12px var(--font-body)}
+  .mbn-popup a:active,.mbn-popup button:active{background:rgba(255,214,10,.14);color:var(--yellow)}
+}
+</style>
+
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
@@ -1513,16 +1549,24 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 
 <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
-  <a href="#browse" data-mobile-view="browse"><span class="mbn-icon" aria-hidden="true">⌂</span><span>Browse</span></a>
-  <a href="#stays" data-mobile-view="stays"><span class="mbn-icon" aria-hidden="true">⌂</span><span>Hostel</span></a>
-  <a href="#quick-print" data-mobile-view="quick-print"><span class="mbn-icon" aria-hidden="true">▤</span><span>Print</span></a>
+  <a href="#browse" data-mobile-view="browse"><span class="mbn-icon" aria-hidden="true">⌂</span><span>Home</span></a>
   <a href="#messages" data-mobile-view="messages"><span class="mbn-icon" aria-hidden="true">✉</span><span>Messages</span><span class="mbn-badge" id="mobileMessagesBadge" hidden></span></a>
-  <button type="button" class="mbn-add" data-action="open-list"><span class="mbn-icon" aria-hidden="true">+</span><span>Add</span></button>
-  <a href="#assignments" data-mobile-view="assignments"><span class="mbn-icon" aria-hidden="true">▧</span><span>Tasks</span></a>
-  <a href="#my-space" data-mobile-view="my-space"><span class="mbn-icon" aria-hidden="true">▦</span><span>My Space</span></a>
-  <button type="button" data-action="edit-profile"><span class="mbn-icon" aria-hidden="true">●</span><span>Profile</span></button>
+  <div class="mbn-menu-wrap">
+    <button type="button" class="mbn-menu-trigger" data-action="toggle-mobile-sections" aria-expanded="false"><span class="mbn-icon" aria-hidden="true">▦</span><span>Explore</span></button>
+    <div class="mbn-popup mbn-sections-popup" id="mobileSectionsMenu" hidden>
+      <a href="#stays" data-mobile-view="stays"><span>⌂</span>Hostel &amp; Flats</a>
+      <a href="#assignments" data-mobile-view="assignments"><span>▧</span>Assignments</a>
+      <a href="#quick-print" data-mobile-view="quick-print"><span>▤</span>Quick Print</a>
+    </div>
+  </div>
+  <div class="mbn-menu-wrap">
+    <button type="button" class="mbn-profile-trigger" data-action="toggle-mobile-profile" aria-expanded="false"><span class="mbn-icon" aria-hidden="true">●</span><span>Profile</span></button>
+    <div class="mbn-popup mbn-profile-popup" id="mobileProfileMenu" hidden>
+      <button type="button" data-action="edit-profile">Profile details</button>
+      <button type="button" data-action="open-admin" id="mobileAdminAction" hidden>Admin panel</button>
+    </div>
+  </div>
 </nav>
-
 <main>
   <section id="viewBrowse">
     <div class="hero premium-hero">
@@ -2224,7 +2268,7 @@ function phSvg(cat){return '<svg viewBox="0 0 120 90" fill="none" stroke="curren
 function imgHtml(it){var photos=it&&it.photos&&it.photos.length?it.photos:(it&&it.photo?[it.photo]:[]);if(photos.length)return '<img src="'+esc(photos[0])+'" alt="" loading="lazy">';return '<span class="ph">'+phSvg(it?it.cat:'other')+'</span>'}
 function statusPill(it){if(it.status==='rented')return '<span class="pill">Rented out</span>';if(it.status==='paused')return '<span class="pill">Paused</span>';return '<span class="pill ok">Available</span>'}
 function avatarMarkup(user,cls){var name=String(user&&user.name||'Student'),photo=user&&user.profilePhoto;return '<span class="'+(cls||'avatar')+'">'+(photo?'<img src="'+esc(photo)+'" alt="">':esc(name.trim().charAt(0).toUpperCase()||'S'))+'</span>'}
-function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<button type="button" class="who" data-action="edit-profile" title="Your profile">'+avatarMarkup(u,'avatar')+'<span class="nm">'+esc(u.name)+'</span></button>'}else a.innerHTML='<button class="btn btn-sm" data-action="open-login">Log in</button><button class="btn btn-sm btn-primary" data-action="open-signup">Sign up</button>'}
+function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<button type="button" class="who" data-action="edit-profile" title="Your profile">'+avatarMarkup(u,'avatar')+'<span class="nm">'+esc(u.name)+'</span></button>'}else a.innerHTML='<button class="btn btn-sm" data-action="open-login">Log in</button><button class="btn btn-sm btn-primary" data-action="open-signup">Sign up</button>'}var mobileAdmin=$('#mobileAdminAction');if(mobileAdmin)mobileAdmin.hidden=!(u&&u.isAdmin);
 function visibleItems(){var u=me();var college=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};var myCollege=college(u&&u.college);return state.items.filter(function(i){if(i.status==='paused')return false;if(u&&u.isAdmin)return true;if(!myCollege)return true;return college(i.ownerCollege)===myCollege})}
 function renderReadout(){var v=visibleItems(),out=v.filter(function(i){return i.status==='rented'}).length;$('#rdOpen').textContent=v.length;$('#rdOut').textContent=out}
 function renderKeys(){var v=visibleItems(),html='<button class="key" data-action="key" data-cat="all" aria-pressed="'+(ui.cat==='all')+'">All<span class="n">'+v.length+'</span></button>';CATS.forEach(function(c){var n=v.filter(function(i){return i.cat===c.id}).length;html+='<button class="key" data-action="key" data-cat="'+c.id+'" aria-pressed="'+(ui.cat===c.id)+'">'+esc(c.label)+'<span class="n">'+n+'</span></button>'});$('#keys').innerHTML=html}
@@ -2754,6 +2798,22 @@ document.addEventListener('click', async function(e) {
   var id = el.getAttribute('data-id');
 
   switch (a) {
+    case 'toggle-mobile-sections': {
+      var sectionsMenu=$('#mobileSectionsMenu'),profileMenu=$('#mobileProfileMenu');
+      if(profileMenu)profileMenu.hidden=true;
+      var profileTrigger=document.querySelector('[data-action="toggle-mobile-profile"]');if(profileTrigger)profileTrigger.setAttribute('aria-expanded','false');
+      sectionsMenu.hidden=!sectionsMenu.hidden;
+      el.setAttribute('aria-expanded',String(!sectionsMenu.hidden));
+      break;
+    }
+    case 'toggle-mobile-profile': {
+      var profileMenu=$('#mobileProfileMenu'),sectionsMenu=$('#mobileSectionsMenu');
+      if(sectionsMenu)sectionsMenu.hidden=true;
+      var sectionsTrigger=document.querySelector('[data-action="toggle-mobile-sections"]');if(sectionsTrigger)sectionsTrigger.setAttribute('aria-expanded','false');
+      profileMenu.hidden=!profileMenu.hidden;
+      el.setAttribute('aria-expanded',String(!profileMenu.hidden));
+      break;
+    }
     case 'retry-messages': loadConversations().catch(function(error){toast(error.message)}); break;
     case 'retry-assignments': loadAssignmentPosts().catch(function(error){toast(error.message)}); break;
     case 'retry-stays': loadStays(); break;
