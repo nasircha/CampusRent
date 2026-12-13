@@ -2611,7 +2611,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
             </div>
             <form id="chatForm" class="chat-composer" hidden>
               <input id="chatInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
-              <button class="btn btn-primary" type="submit"><span>Send</span><span aria-hidden="true">↗</span></button>
+              <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><span>Send</span><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
             </form>
           </section>
         </div>
@@ -4274,5 +4274,36 @@ if(!navigator.onLine)showNetworkOffline();
   overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
   -webkit-overflow-scrolling:touch!important;
  }
+}
+</style>
+
+<style id="messages-chat-header-scroll-send-final">
+#viewMsgs.chat-screen-open .chat-layout,
+#viewMsgs.chat-screen-open .chat-window{
+ display:flex!important;flex-direction:column!important;min-height:0!important;
+ height:100%!important;max-height:100%!important;overflow:hidden!important;
+}
+#viewMsgs.chat-screen-open .chat-header{
+ position:relative!important;top:auto!important;z-index:10!important;display:flex!important;
+ flex:0 0 62px!important;height:62px!important;min-height:62px!important;max-height:62px!important;
+ overflow:hidden!important;transform:none!important;
+}
+#viewMsgs.chat-screen-open #chatMessages,
+#viewMsgs.chat-screen-open .chat-messages{
+ display:flex!important;flex:1 1 0!important;min-height:0!important;height:0!important;
+ max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+}
+#viewMsgs.chat-screen-open .chat-composer{
+ position:relative!important;bottom:auto!important;z-index:10!important;display:flex!important;
+ flex:0 0 auto!important;min-height:62px!important;margin:0!important;
+ padding:9px 12px max(9px,env(safe-area-inset-bottom))!important;
+ background:#15161c!important;border-top:1px solid rgba(255,255,255,.09)!important;
+}
+#viewMsgs .chat-send-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:82px!important;white-space:nowrap!important}
+#viewMsgs .chat-send-btn svg{display:block!important;flex:0 0 17px!important}
+@media(max-width:760px){
+ #viewMsgs.chat-screen-open .chat-header{padding:9px 14px!important}
+ #viewMsgs.chat-screen-open .chat-composer{padding-left:10px!important;padding-right:10px!important}
 }
 </style>
