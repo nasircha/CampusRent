@@ -366,6 +366,27 @@
 
 
 <style>
+
+/* Keep Home and Messages visually neutral like Explore and Profile. */
+@media(max-width:700px){
+  .mobile-bottom-nav a[aria-current="page"],
+  .mobile-bottom-nav a[aria-current="page"] .mbn-icon{
+    color:#aaa99f!important;
+    background:transparent!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
+  }
+  .mobile-bottom-nav a[aria-current="page"] .mbn-icon{
+    color:#c8c6bd!important;
+  }
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded="true"],
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-expanded="true"] .mbn-icon{
+    color:#c8c6bd!important;
+    background:transparent!important;
+    border-color:transparent!important;
+  }
+}
+
 /* Refined mobile bottom navigation. Desktop navigation remains untouched. */
 @media(max-width:700px){
   body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
