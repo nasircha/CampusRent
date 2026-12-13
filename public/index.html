@@ -1717,14 +1717,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </section>
     <section id="viewMsgs" class="messages-view" hidden>
     <div class="wrap">
-      <div class="messages-page-heading"><div><h1>Messages</h1><p>Stay connected with students and manage your conversations.</p></div></div>
+      <div class="messages-page-heading"><div><h1>Messages</h1><p>Your conversations</p></div></div>
       <div class="chat-layout">
         <aside class="chat-sidebar">
           <div class="chat-sidebar-head">
-            <div><h2>Inbox</h2><p>Your chats and message requests</p></div>
+            <div><h2>Chats</h2><p>Message students directly</p></div>
           </div>
           <div class="direct-search">
-            <label for="directUserSearch">Find student by Gmail username</label>
+            <label for="directUserSearch">New message · Search Gmail username</label>
             <input id="directUserSearch" type="search" placeholder="Type before @gmail.com (e.g. mdh21)" autocomplete="off">
             <div id="directSearchResults" aria-live="polite"></div>
           </div>
@@ -1981,11 +1981,11 @@ function stopChatAutoRefresh() {
 async function loadConversations() {
   var list = $('#conversationList');
   if (list && !list.dataset.loaded && !list.children.length) list.innerHTML = '<div class="chat-empty">Your conversations will appear here.</div>';
-  var endpoints = ['/messages','/messages/direct','/messages/requests'];
+  var endpoints = ['/messages','/messages/direct'];
   var results = await Promise.all(endpoints.map(async function(path){try{return {ok:true,data:await api(path)}}catch(error){return {ok:false,error:error}}}));
   conversations = results[0].ok ? (results[0].data.conversations || []) : [];
   directChats = results[1].ok ? (results[1].data.chats || []) : [];
-  directRequests = results[2].ok ? (results[2].data.requests || []) : [];
+  directRequests = [];
   if (list) {
     list.dataset.loaded = 'true';
     if (!results.some(function(r){return r.ok;})) list.innerHTML = '<div class="chat-empty">Messages could not load. <button class="btn btn-sm" type="button" data-action="retry-messages">Try again</button></div>';
@@ -2114,14 +2114,7 @@ function renderConversations() {
 }
 function renderDirectRequests() {
   var el=$('#directRequests');if(!el)return;
-  var incoming=directRequests.filter(function(r){return r.receiverId===me().id&&r.status==='pending'});
-  var outgoing=directRequests.filter(function(r){return r.senderId===me().id&&r.status==='pending'});
-  el.innerHTML='<div class="inbox-tabs"><span class="inbox-tab active">All Chats <b>'+ (conversations.length+directChats.length) +'</b></span><button type="button" class="inbox-tab request-inbox-trigger" data-action="show-message-requests"><span>Chat Requests</span><span class="request-count">'+incoming.length+'</span></button></div>'+
-    (outgoing.length?'<small class="sent-request-note">'+outgoing.length+' sent request'+(outgoing.length===1?'':'s')+' awaiting approval</small>':'');
-  var modal=$('#messageRequestsList');
-  if(modal)modal.innerHTML=incoming.length?incoming.map(function(r){
-    return '<div class="request-popup-row"><div class="request-person"><strong>'+esc(r.sender.name)+'</strong><small>'+esc(r.sender.college||'College not provided')+'</small></div><div class="request-popup-actions"><button class="btn btn-primary btn-sm" data-action="decide-direct-request" data-id="'+esc(r.id)+'" data-decision="approved">Approve</button><button class="btn btn-sm" data-action="decide-direct-request" data-id="'+esc(r.id)+'" data-decision="declined">Decline</button></div></div>';
-  }).join(''):'<div class="inbox-empty compact">No new message requests.</div>';
+  el.innerHTML='<div class="inbox-tabs"><span class="inbox-tab active">All Chats <b>'+ (conversations.length+directChats.length) +'</b></span></div>';
 }
 async function searchDirectUsers(value) {
   var box = $('#directSearchResults');
@@ -2134,8 +2127,8 @@ async function searchDirectUsers(value) {
     var data = await api('/messages/users/search?q='+encodeURIComponent(q));
     if ($('#directUserSearch').value.trim().toLowerCase() !== q) return;
     box.innerHTML = (data.users||[]).map(function(u){
-      var existing = directRequests.find(function(r){return r.senderId===me().id&&r.receiverId===u.id&&r.status==='pending'});
-      return '<div class="direct-search-result"><div><strong>'+esc(u.name)+'</strong><small>'+esc(u.emailHint)+' · '+esc(u.college||'College not provided')+'</small></div><button class="btn btn-primary btn-sm" data-action="send-direct-request" data-id="'+esc(u.id)+'" '+(existing?'disabled':'')+'>'+(existing?'Requested':'Request')+'</button></div>';
+      var existing = directChats.find(function(c){return (c.starterId===me().id&&c.receiverId===u.id)||(c.receiverId===me().id&&c.starterId===u.id)});
+      return '<div class="direct-search-result"><div><strong>'+esc(u.name)+'</strong><small>'+esc(u.emailHint)+' · '+esc(u.college||'College not provided')+'</small></div><button class="btn btn-primary btn-sm" data-action="start-direct-chat" data-id="'+esc(u.id)+'">'+(existing?'Open chat':'Message')+'</button></div>';
     }).join('') || '<small>No verified Gmail account found.</small>';
   } catch(error) { box.innerHTML='<small>'+esc(error.message)+'</small>'; }
 }
@@ -2179,7 +2172,7 @@ async function openDirectChat(id, silent) {
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
     var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
-    $('#chatHeader').textContent=otherName+' · Personal chat';
+    $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button><span>'+esc(otherName)+'</span>'; $('.chat-layout').classList.add('chat-open');
     var html=(data.messages||[]).map(function(m){
       var mine=m.senderId===me().id;
       return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
@@ -2211,7 +2204,7 @@ async function openConversation(id, silent) {
       ? c.item.owner
       : c.renter;
 
-    $('#chatHeader').textContent = other.name + ' · ' + c.item.title;
+    $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button><span>'+esc(other.name)+' · '+esc(c.item.title)+'</span>'; $('.chat-layout').classList.add('chat-open');
 
     
 var messagesHtml = (data.messages || []).map(function(m) {
@@ -3053,34 +3046,21 @@ case 'open-direct-chat':
   await openDirectChat(id);
   break;
 
-case 'send-direct-request':
+case 'start-direct-chat':
   try {
-    await api('/messages/requests',{method:'POST',body:JSON.stringify({userId:id})});
+    var existingChat=directChats.find(function(chat){return (chat.starterId===me().id&&chat.receiverId===id)||(chat.receiverId===me().id&&chat.starterId===id)});
+    var started=existingChat?{chat:existingChat}:await api('/messages/direct/start',{method:'POST',body:JSON.stringify({userId:id})});
+    $('#directSearchResults').innerHTML='';
+    $('#directUserSearch').value='';
     await loadConversations();
-    searchDirectUsers($('#directUserSearch').value);
-    toast('Message request sent. They must approve before you can chat.');
+    await openDirectChat(started.chat.id);
   } catch(error) { toast(error.message); }
   break;
 
-case 'show-message-requests':
-      if(!$('#dlgMessageRequests').open)$('#dlgMessageRequests').showModal();
-      break;
-
-    case 'decide-direct-request':
-      try {
-        var decision=el.getAttribute('data-decision');
-        var pendingRequest=directRequests.find(function(r){return r.id===id});
-        await api('/messages/requests/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({decision:decision})});
-        await loadConversations();
-        if(decision==='approved'){
-          var peerId=pendingRequest.senderId;
-          var approved=directChats.find(function(chat){return (chat.starterId===me().id&&chat.receiverId===peerId)||(chat.receiverId===me().id&&chat.starterId===peerId)});
-          $('#dlgMessageRequests').close();
-          if(approved){goToView('messages');await openDirectChat(approved.id);}
-          toast('Request approved. Chat is now in your inbox.');
-        }else toast('Request declined.');
-      } catch(error) { toast(error.message); }
-      break;
+case 'back-to-chat-list':
+  stopChatAutoRefresh();
+  $('.chat-layout').classList.remove('chat-open');
+  break;
 
 case 'message-owner':
   try {
@@ -3316,3 +3296,12 @@ if(!navigator.onLine)showNetworkOffline();
 </script>
 
 </body></html>
+<style>
+@media(max-width:760px){
+ .chat-layout.chat-open .chat-sidebar{display:none!important}
+ .chat-layout.chat-open .chat-window{display:flex!important;flex:1 1 auto!important;width:100%!important;height:calc(100dvh - 185px)!important;min-height:420px!important;max-height:none!important}
+ .chat-back-btn{display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;margin-right:10px;border:1px solid #343642;border-radius:50%;background:#20212a;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+ .chat-header{display:flex!important;align-items:center!important}
+}
+@media(min-width:761px){.chat-back-btn{display:none!important}}
+</style>
