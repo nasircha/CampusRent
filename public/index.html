@@ -2087,6 +2087,53 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 }
 
 
+
+/* Messages simplified: compact contacts, more room for chat */
+.messages-view{background:#10100d!important;padding:16px 0 22px!important}
+.messages-page-heading{margin-bottom:10px!important}
+.messages-page-heading h1{font-size:25px!important;letter-spacing:-.4px!important}
+.messages-page-heading p{font-size:12px!important}
+.chat-layout{grid-template-columns:260px minmax(0,1fr)!important;gap:9px!important;height: min(74dvh,700px)!important;min-height:480px!important;max-height:700px!important}
+.chat-sidebar,.chat-window{border-radius:10px!important;box-shadow:none!important}
+.chat-sidebar-head{padding:11px 12px 9px!important}
+.chat-sidebar-head h2{font-size:16px!important}
+.chat-sidebar-head p{font-size:11px!important}
+.direct-search{padding:9px 10px!important}
+.direct-search input{height:36px!important;padding:8px 10px!important;border-radius:7px!important;font-size:13px!important}
+.inbox-tabs{gap:5px!important;padding:7px 9px!important}
+.inbox-tab,.inbox-tab.request-inbox-trigger{min-height:29px!important;padding:5px 8px!important;font-size:10px!important;border-radius:7px!important}
+#conversationList{padding:5px!important}
+.conversation-item{min-height:52px!important;gap:8px!important;margin:0 0 2px!important;padding:6px 7px!important;border-radius:7px!important}
+.conversation-avatar,.conversation-avatar img{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important;font-size:13px!important}
+.conversation-copy{gap:1px!important}
+.conversation-copy strong{font-size:12px!important;line-height:1.25!important}
+.conversation-copy>span,.conversation-copy small{font-size:10px!important;line-height:1.25!important}
+.conversation-time{font-size:9px!important}
+.chat-header{flex-basis:52px!important;min-height:52px!important;padding:8px 13px!important;font-size:14px!important}
+.chat-messages{padding:14px 16px!important;background-image:none!important}
+.chat-bubble{max-width:72%!important;padding:8px 11px!important;border-radius:12px!important;font-size:13px!important;line-height:1.4!important}
+.chat-composer{gap:7px!important;padding:8px 10px!important}
+.chat-composer input{min-height:40px!important;padding:8px 12px!important;font-size:14px!important}
+.chat-composer .btn{min-width:58px!important;min-height:39px!important;padding:8px 12px!important;font-size:12px!important}
+.inbox-empty{margin:7px!important;padding:15px 10px!important;border-radius:8px!important}
+.inbox-empty small{font-size:10px!important}
+@media(max-width:760px){
+ .messages-view{padding:10px 0 12px!important}
+ .messages-page-heading{padding:0 12px!important}
+ .messages-page-heading h1{font-size:22px!important}
+ .chat-layout{height:calc(100dvh - 155px)!important;min-height:350px!important;max-height:none!important;padding:0 9px!important;gap:0!important}
+ .chat-sidebar{border-radius:9px!important}
+ .chat-sidebar-head{padding:9px 11px 7px!important}
+ .direct-search{padding:7px 9px!important}
+ .direct-search input{height:36px!important}
+ .conversation-item{min-height:49px!important;padding:5px 6px!important}
+ .conversation-avatar,.conversation-avatar img{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}
+ .chat-window{border-radius:9px!important}
+ .chat-header{flex-basis:50px!important;min-height:50px!important;padding:7px 10px!important}
+ .chat-messages{padding:11px 9px!important}
+ .chat-bubble{max-width:84%!important;padding:8px 10px!important}
+ .chat-composer{padding:7px!important}
+}
 </style>
 
 <script>(function(){function sizeTopbar(){var h=document.querySelector(".top"),m=document.querySelector("main");if(h&&m)m.style.paddingTop=h.offsetHeight+"px"}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sizeTopbar);else sizeTopbar();window.addEventListener("load",sizeTopbar);window.addEventListener("resize",sizeTopbar);})();</script>
