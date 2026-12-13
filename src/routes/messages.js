@@ -311,9 +311,13 @@ router.post('/', async (req, res, next) => {
         }
         await tx.conversation.update({ where: { id: old.id }, data: { archivedAt: new Date() } });
       }
-      await tx.directChatMessage.create({
-        data: { chatId: direct.id, senderId: req.user.id, body: 'I’m interested in your listing: ' + item.title }
-      });
+      // Add a listing opener only when this student pair has no chat history.
+      const messageCount = await tx.directChatMessage.count({ where: { chatId: direct.id } });
+      if (messageCount === 0) {
+        await tx.directChatMessage.create({
+          data: { chatId: direct.id, senderId: req.user.id, body: 'I’m interested in your listing: ' + item.title }
+        });
+      }
       await tx.directChat.update({ where: { id: direct.id }, data: { updatedAt: new Date() } });
       return direct;
     });
