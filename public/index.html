@@ -2137,74 +2137,42 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 
 /* Exact fix for the individual conversation rows shown in the user's HTML */
 #viewMsgs #conversationList .conversation-item{
- display:grid!important;
- grid-template-columns:34px minmax(0,1fr) auto!important;
- align-items:center!important;
- column-gap:9px!important;
- width:100%!important;
- min-width:0!important;
- min-height:52px!important;
- height:52px!important;
- margin:0!important;
- padding:6px 9px!important;
- border:0!important;
- border-bottom:1px solid #292820!important;
- border-radius:0!important;
- box-sizing:border-box!important;
- text-align:left!important;
+ display:grid!important;grid-template-columns:26px minmax(0,1fr) auto!important;
+ align-items:center!important;column-gap:8px!important;width:100%!important;min-width:0!important;
+ min-height:42px!important;height:42px!important;margin:0!important;padding:4px 8px!important;
+ border:0!important;border-bottom:1px solid #292820!important;border-radius:0!important;
+ box-sizing:border-box!important;text-align:left!important;
 }
-#viewMsgs #conversationList .conversation-avatar{
- display:grid!important;
- place-items:center!important;
- width:32px!important;height:32px!important;
- min-width:32px!important;min-height:32px!important;
- max-width:32px!important;max-height:32px!important;
- flex:none!important;
- overflow:hidden!important;
- border-radius:50%!important;
- font-size:13px!important;
-}
+#viewMsgs #conversationList .conversation-avatar,
 #viewMsgs #conversationList .conversation-avatar img{
- display:block!important;width:32px!important;height:32px!important;
- min-width:32px!important;min-height:32px!important;
- object-fit:cover!important;border-radius:50%!important;
+ display:grid!important;place-items:center!important;width:26px!important;height:26px!important;
+ min-width:26px!important;min-height:26px!important;max-width:26px!important;max-height:26px!important;
+ flex:none!important;overflow:hidden!important;border-radius:50%!important;object-fit:cover!important;font-size:11px!important;
 }
 #viewMsgs #conversationList .conversation-copy{
- display:flex!important;flex-direction:column!important;
- justify-content:center!important;align-items:flex-start!important;
- gap:2px!important;min-width:0!important;width:100%!important;
- overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:flex-start!important;gap:1px!important;min-width:0!important;width:100%!important;overflow:hidden!important;
 }
 #viewMsgs #conversationList .conversation-copy strong{
- display:block!important;width:100%!important;min-width:0!important;
- margin:0!important;padding:0!important;
+ display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
- font-size:12px!important;line-height:16px!important;font-weight:650!important;
+ font-size:11px!important;line-height:13px!important;font-weight:650!important;
 }
 #viewMsgs #conversationList .conversation-copy small{
- display:block!important;width:100%!important;min-width:0!important;
- margin:0!important;padding:0!important;
+ display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
- font-size:10px!important;line-height:14px!important;
+ font-size:9px!important;line-height:11px!important;
 }
 #viewMsgs #conversationList .conversation-time{
- display:block!important;align-self:start!important;
- margin:2px 0 0!important;padding:0!important;
- white-space:nowrap!important;font-size:9px!important;line-height:13px!important;
+ display:block!important;align-self:start!important;margin:1px 0 0!important;padding:0!important;
+ white-space:nowrap!important;font-size:8px!important;line-height:11px!important;
 }
-#viewMsgs #conversationList .conversation-item .unread-badge{
- flex:none!important;margin-left:3px!important;
-}
+#viewMsgs #conversationList .conversation-item .unread-badge{flex:none!important;margin-left:2px!important}
 @media(max-width:760px){
- #viewMsgs #conversationList .conversation-item{
-  min-height:50px!important;height:50px!important;
-  padding:5px 8px!important;column-gap:8px!important;
- }
- #viewMsgs #conversationList .conversation-avatar,
- #viewMsgs #conversationList .conversation-avatar img{
-  width:30px!important;height:30px!important;
-  min-width:30px!important;min-height:30px!important;
-  max-width:30px!important;max-height:30px!important;
+ #viewMsgs #conversationList .conversation-item{min-height:40px!important;height:40px!important;padding:3px 7px!important;column-gap:7px!important}
+ #viewMsgs #conversationList .conversation-avatar,#viewMsgs #conversationList .conversation-avatar img{
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  max-width:24px!important;max-height:24px!important;
  }
 }
 </style>
