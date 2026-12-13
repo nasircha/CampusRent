@@ -1381,7 +1381,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <a id="navQuickPrint" href="#quick-print">Quick Print</a>
   <a id="navMessages" href="#messages">Messages<span class="nav-alert-badge" id="messagesNavBadge" hidden></span></a>
   <a id="navAssignments" href="#assignments">Assignments</a>
-  <a id="navAdmin" href="#my-space" hidden>Admin</a>
+  <a id="navAdmin" href="#my-space" data-action="open-admin" hidden>Admin</a>
 </nav>
     <div class="auth" id="authArea"></div>
   </div>
@@ -1661,16 +1661,16 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <div class="field"><label for="lCat">Category</label><select id="lCat"></select></div>
       <div class="field"><label for="lCond">Condition</label><select id="lCond"></select></div>
     </div>
-    <div class="two">
-      <div class="field"><label for="lPrice">Rent per day (&#8377;)</label><input id="lPrice" type="number" min="1" max="5000" inputmode="numeric" placeholder="25"></div>
-      <div class="field"><label for="lDep">Refundable deposit (&#8377;)</label><input id="lDep" type="number" min="0" max="20000" inputmode="numeric" placeholder="300"></div>
-    </div>
+    <div class="field"><label for="lListingType">Listing type</label><select id="lListingType"><option value="RENT">Rent</option><option value="SELL">Sell</option><option value="BOTH">Rent + Sell</option></select></div>
+    <div class="two" id="lRentFields"><div class="field"><label for="lPrice">Rent per day (&#8377;)</label><input id="lPrice" type="number" min="1" max="5000" inputmode="numeric" placeholder="25"></div><div class="field"><label for="lDep">Refundable deposit (&#8377;)</label><input id="lDep" type="number" min="0" max="20000" inputmode="numeric" placeholder="0" value="0"></div></div>
+    <div class="field" id="lSaleField" hidden><label for="lSalePrice">Selling price (&#8377;)</label><input id="lSalePrice" type="number" min="1" max="200000" inputmode="numeric" placeholder="1500"></div>
+    <div class="field"><label for="lContactMethod">Contact method</label><select id="lContactMethod"><option value="EMAIL">Email (registered email)</option><option value="WHATSAPP">WhatsApp</option></select><small class="hint">Choose one method. Your email address stays private.</small></div>
+    <div class="field" id="lWhatsAppField" hidden><label for="lWhatsApp">WhatsApp number</label><input id="lWhatsApp" type="tel" maxlength="18" inputmode="tel" placeholder="10-digit mobile number"><small class="hint">Shown publicly only when WhatsApp is selected.</small></div>
     <div class="field"><label for="lLoc">Pickup spot</label><input id="lLoc" maxlength="60" placeholder="Hostel, block or department"></div>
     <div class="field"><label for="lDesc">Description <span class="opt">(optional)</span></label><textarea id="lDesc" maxlength="400" placeholder="What is included, any marks or wear, when you are free to hand over."></textarea></div>
     <div class="field"><label for="lPhoto">Product photos <span class="opt">(up to 5, optional)</span></label><input id="lPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><p class="hint">Select up to 5 photos. First photo will be the cover.</p><div id="lPreviews" class="photo-previews"></div></div>
     <p id="listErr" class="err" role="alert"></p>
     <button class="btn btn-primary" type="submit">Publish listing</button>
-    <p class="proto">Prototype mode: your listing is saved on this device only.</p>
   </form>
 </dialog>
 
@@ -2086,7 +2086,7 @@ function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<button t
 function visibleItems(){var u=me();var college=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};var myCollege=college(u&&u.college);return state.items.filter(function(i){if(i.status==='paused')return false;if(u&&u.isAdmin)return true;if(!myCollege)return true;return college(i.ownerCollege)===myCollege})}
 function renderReadout(){var v=visibleItems(),out=v.filter(function(i){return i.status==='rented'}).length;$('#rdOpen').textContent=v.length;$('#rdOut').textContent=out}
 function renderKeys(){var v=visibleItems(),html='<button class="key" data-action="key" data-cat="all" aria-pressed="'+(ui.cat==='all')+'">All<span class="n">'+v.length+'</span></button>';CATS.forEach(function(c){var n=v.filter(function(i){return i.cat===c.id}).length;html+='<button class="key" data-action="key" data-cat="'+c.id+'" aria-pressed="'+(ui.cat===c.id)+'">'+esc(c.label)+'<span class="n">'+n+'</span></button>'});$('#keys').innerHTML=html}
-function renderGrid(){var q=String(ui.q||'').trim().toLowerCase().replace(/\s+/g,' '),list=visibleItems().filter(function(i){if(ui.cat!=='all'&&i.cat!==ui.cat)return false;if(!q)return true;var searchable=[i.title,i.desc,i.loc,catLabel(i.cat),i.cond,i.ownerName].join(' ').toLowerCase().replace(/\s+/g,' ');return searchable.indexOf(q)>-1});list.sort(function(a,b){return ui.sort==='low'?a.price-b.price:ui.sort==='high'?b.price-a.price:new Date(b.createdAt)-new Date(a.createdAt)});$('#count').textContent=list.length+(list.length===1?' item':' items');var clear=$('#clearSearch');if(clear)clear.hidden=!String(ui.q||'').length;if(!list.length){$('#grid').innerHTML='<li style="grid-column:1/-1"><div class="empty"><p>No items found. Try another keyword or clear your filters.</p><button class="btn btn-sm" data-action="clear-filters">Clear search and filters</button></div></li>';return}$('#grid').innerHTML=list.map(function(i){return '<li><button class="card" data-action="open-item" data-id="'+i.id+'"><span class="img">'+imgHtml(i)+'</span><span class="body"><span class="t">'+esc(i.title)+'</span><span class="m">'+esc(catLabel(i.cat))+' &middot; '+esc(i.cond)+' &middot; '+esc(i.loc)+'</span><span class="m">Listed by <strong>'+esc(i.ownerName||'CampusRent user')+'</strong></span><span class="item-rating-summary">★ '+(Number(i.ratingAverage)||0).toFixed(1)+' <span>('+Number(i.ratingCount||0)+' ratings · '+Number(i.usersUsedCount||0)+' used)</span></span><span class="foot"><span class="lcd">'+inr(i.price)+'/day</span>'+statusPill(i)+'</span></span></button></li>'}).join('')}
+function renderGrid(){var q=String(ui.q||'').trim().toLowerCase().replace(/\s+/g,' '),list=visibleItems().filter(function(i){if(ui.cat!=='all'&&i.cat!==ui.cat)return false;if(!q)return true;var searchable=[i.title,i.desc,i.loc,catLabel(i.cat),i.cond,i.ownerName].join(' ').toLowerCase().replace(/\s+/g,' ');return searchable.indexOf(q)>-1});list.sort(function(a,b){return ui.sort==='low'?a.price-b.price:ui.sort==='high'?b.price-a.price:new Date(b.createdAt)-new Date(a.createdAt)});$('#count').textContent=list.length+(list.length===1?' item':' items');var clear=$('#clearSearch');if(clear)clear.hidden=!String(ui.q||'').length;if(!list.length){$('#grid').innerHTML='<li style="grid-column:1/-1"><div class="empty"><p>No items found. Try another keyword or clear your filters.</p><button class="btn btn-sm" data-action="clear-filters">Clear search and filters</button></div></li>';return}$('#grid').innerHTML=list.map(function(i){return '<li><button class="card" data-action="open-item" data-id="'+i.id+'"><span class="img">'+imgHtml(i)+'</span><span class="body"><span class="t">'+esc(i.title)+'</span><span class="m">'+esc(catLabel(i.cat))+' &middot; '+esc(i.cond)+' &middot; '+esc(i.loc)+'</span><span class="m">Listed by <strong>'+esc(i.ownerName||'CampusRent user')+'</strong></span><span class="item-rating-summary">★ '+(Number(i.ratingAverage)||0).toFixed(1)+' <span>('+Number(i.ratingCount||0)+' ratings · '+Number(i.usersUsedCount||0)+' used)</span></span><span class="foot"><span class="lcd">'+(i.listingType==='SELL'?inr(i.salePrice)+' · Buy':i.listingType==='BOTH'?inr(i.price)+'/day · '+inr(i.salePrice)+' buy':inr(i.price)+'/day')+'</span><span class="pill">'+(i.listingType==='BOTH'?'Rent + Sell':i.listingType==='SELL'?'For sale':'For rent')+'</span>'+statusPill(i)+'</span></span></button></li>'}).join('')}
 function renderBrowse(){renderReadout();renderKeys();renderGrid()}
 
 function openItem(id) {
@@ -2096,6 +2096,8 @@ function openItem(id) {
   var u = me();
   var own = u && it.ownerId === u.id;
   var rented = it.status === 'rented';
+  var canRent = it.listingType !== 'SELL';
+  var canSell = it.listingType === 'SELL' || it.listingType === 'BOTH';
   var btn = '';
   var form = '';
 
@@ -2112,20 +2114,22 @@ function openItem(id) {
   } else if (rented || it.status === 'paused') {
     btn = '<button class="btn" disabled>Currently unavailable</button>';
   } else if (!u) {
-    btn = '<button class="btn btn-primary" data-action="rent-login" data-id="' + it.id + '">Log in to request</button>';
+    btn = '<button class="btn btn-primary" data-action="rent-login" data-id="' + it.id + '">Log in to continue</button>';
   } else {
-    var alreadyRequested = !!(u && state.rentals.some(function(r){return r.itemId===it.id && r.renterId===u.id && r.status==='pending'}));
-    btn = alreadyRequested
-      ? '<button class="btn btn-primary" data-action="rent" data-id="' + it.id + '" disabled>Request Sent</button>'
-      : '<button class="btn btn-primary" data-action="rent" data-id="' + it.id + '">Send rental request</button>';
-
-    form = '<div class="two"><div class="field"><label for="iDays">Days</label><input id="iDays" type="number" min="1" max="30" value="3" inputmode="numeric"></div><div class="field"><label for="iStart">Pickup date</label><input id="iStart" type="date" min="' + today() + '" value="' + today() + '"></div></div><div class="field"><label for="iNote">Note to the owner <span class="opt">(optional)</span></label><input id="iNote" maxlength="120" placeholder="e.g. Need it for the Maths exam on Monday"></div><div class="sum" id="iSum" aria-live="polite"></div><p id="iErr" class="err" role="alert"></p>';
+    var alreadyRequested = !!state.rentals.some(function(r){return r.itemId===it.id && r.renterId===u.id && r.status==='pending'});
+    if(canRent){
+      btn += alreadyRequested ? '<button class="btn btn-primary" disabled>Request Sent</button>' : '<button class="btn btn-primary" data-action="rent" data-id="' + it.id + '">Request to Rent</button>';
+      form = '<div class="two"><div class="field"><label for="iDays">Days</label><input id="iDays" type="number" min="1" max="30" value="3" inputmode="numeric"></div><div class="field"><label for="iStart">Pickup date</label><input id="iStart" type="date" min="' + today() + '" value="' + today() + '"></div></div><div class="field"><label for="iNote">Note to the owner <span class="opt">(optional)</span></label><input id="iNote" maxlength="120" placeholder="e.g. Need it for the Maths exam on Monday"></div><div class="sum" id="iSum" aria-live="polite"></div><p id="iErr" class="err" role="alert"></p>';
+    }
+    if(canSell) btn += it.contactMethod==='WHATSAPP' && it.whatsappNumber
+      ? '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/91'+esc(it.whatsappNumber.replace(/\\D/g,''))+'">WhatsApp seller</a>'
+      : '<button class="btn" data-action="buy-interest" data-id="'+it.id+'">I want to buy</button>';
   }
 
   $('#itemBody').innerHTML =
     '<div class="dlg-head"><h2>' + esc(it.title) + '</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>' +
     '<div class="dimg">' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length?'<img id="itemGalleryMain" src="'+esc(photos[0])+'" alt="'+esc(it.title)+'">':'<span class="ph">'+phSvg(it.cat)+'</span>'})() + '</div>' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length>1?'<div class="item-photo-thumbs" aria-label="Product photos">'+photos.map(function(src,index){return '<button type="button" class="gallery-thumb '+(index===0?'active':'')+'" data-action="gallery-photo" data-id="'+esc(it.id)+'" data-index="'+index+'" aria-label="Show photo '+(index+1)+'"><img src="'+esc(src)+'" alt=""></button>'}).join('')+'</div>':''})() +
-    '<div class="facts"><span class="lcd">' + inr(it.price) + '/day</span><span class="pill">Deposit ' + inr(it.deposit) + '</span><span class="pill">' + esc(it.cond) + '</span><span class="pill">' + esc(catLabel(it.cat)) + '</span></div>' +
+    '<div class="facts">'+(it.listingType!=='SELL'?'<span class="lcd">'+inr(it.price)+'/day</span>':'')+(it.listingType!=='RENT'?'<span class="lcd">'+inr(it.salePrice)+' · Buy</span>':'')+(it.listingType!=='SELL'?'<span class="pill">Deposit '+inr(it.deposit)+'</span>':'')+'<span class="pill">'+(it.listingType==='BOTH'?'Rent + Sell':it.listingType==='SELL'?'For sale':'For rent')+'</span><span class="pill">'+esc(it.cond)+'</span><span class="pill">'+esc(catLabel(it.cat))+'</span></div>' +
     (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') +
     '<p class="muted">Pickup: ' + esc(it.loc) + '<br>Listed by ' + esc(it.ownerName) + '</p>' +
     '<div class="item-rating-panel"><div><strong>★ '+(Number(it.ratingAverage)||0).toFixed(1)+'</strong> · '+Number(it.ratingCount||0)+' ratings</div><small>'+Number(it.usersUsedCount||0)+' students have rented this item</small><div id="itemRatingPanel"></div></div>' +
@@ -2135,7 +2139,7 @@ function openItem(id) {
   if (!dlg.open) dlg.showModal();
   loadItemRating(it.id);
 
-  if (form) updateSum(it);
+  if (form && canRent) updateSum(it);
 }
 
 async function loadItemRating(id){
@@ -2388,7 +2392,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   if(previousName!==nextName&&nextView){nextView.classList.remove('view-slide-in-left','view-slide-in-right');void nextView.offsetWidth;nextView.classList.add(slideClass);nextView.addEventListener('animationend',function(){nextView.classList.remove('view-slide-in-left','view-slide-in-right')},{once:true});}
   if(messages)markNavNotificationsSeen('messages'); if(space)markNavNotificationsSeen('space');
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
-  if(space){$('#navSpace').setAttribute('aria-current','page');renderSpace();}
+  if(space){$('#navSpace').setAttribute('aria-current','page');if(ui.adminNav)$('#navAdmin').hidden=false;renderSpace();}
   else if(messages){$('#navMessages').setAttribute('aria-current','page');if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeConversationId&&!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
@@ -2573,9 +2577,11 @@ $('#authForm').addEventListener('submit',async function(e){
   }
   }finally{authSubmitting=false;authButton.disabled=false;}
 });
-function openList(){if(!me()){ui.pending='list';openAuth('signup','Create an account to list your first item.');return}ui.photoFiles=[];ui.photoUrl='';$('#listForm').reset();$('#lPreviews').innerHTML='';$('#listErr').textContent='';if(!$('#dlgList').open)$('#dlgList').showModal()}
+function updateListingFields(){var type=$('#lListingType').value,contact=$('#lContactMethod').value,rent=type!=='SELL';$('#lRentFields').hidden=!rent;$('#lSaleField').hidden=type==='RENT';$('#lPrice').required=rent;$('#lSalePrice').required=type!=='RENT';$('#lDep').required=rent;$('#lWhatsAppField').hidden=contact!=='WHATSAPP';$('#lWhatsApp').required=contact==='WHATSAPP';}
+$('#lListingType').addEventListener('change',updateListingFields);$('#lContactMethod').addEventListener('change',updateListingFields);
+function openList(){if(!me()){ui.pending='list';openAuth('signup','Create an account to list your first item.');return}ui.photoFiles=[];ui.photoUrl='';$('#listForm').reset();$('#lPreviews').innerHTML='';$('#listErr').textContent='';updateListingFields();if(!$('#dlgList').open)$('#dlgList').showModal()}
 $('#lPhoto').addEventListener('change',function(){var files=Array.from(this.files||[]),box=$('#lPreviews');box.innerHTML='';ui.photoFiles=[];if(files.length>5){this.value='';$('#listErr').textContent='You can select a maximum of 5 photos.';return}for(var f of files){if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Use JPEG, PNG, WebP or GIF photos.';return}if(f.size>5*1024*1024){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Each photo must be 5 MB or smaller.';return}}ui.photoFiles=files;files.forEach(function(file,index){var wrap=document.createElement('div');wrap.className='photo-preview-tile';var img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Selected product photo '+(index+1);wrap.appendChild(img);var label=document.createElement('small');label.textContent=index===0?'Cover':'Photo '+(index+1);wrap.appendChild(label);box.appendChild(wrap)});$('#listErr').textContent=''});
-$('#listForm').addEventListener('submit',async function(e){e.preventDefault();var title=$('#lTitle').value.trim(),price=Number($('#lPrice').value),dep=Number($('#lDep').value||0),loc=$('#lLoc').value.trim(),err=function(m){$('#listErr').textContent=m};if(title.length<3)return err('Give the item a name of at least 3 characters.');if(!(price>=1&&price<=5000))return err('Enter a daily rent between ₹1 and ₹5,000.');if(!(dep>=0&&dep<=20000))return err('Deposit must be between ₹0 and ₹20,000.');if(loc.length<2)return err('Tell borrowers where to pick it up.');try{var fd=new FormData();fd.append('title',title);fd.append('cat',$('#lCat').value);fd.append('cond',$('#lCond').value);fd.append('price',String(price));fd.append('deposit',String(dep));fd.append('loc',loc);fd.append('desc',$('#lDesc').value.trim());ui.photoFiles.forEach(function(file){fd.append('photos',file)});await api('/items',{method:'POST',body:fd});$('#dlgList').close();ui.tab='listings';await refresh();toast('Your item is now listed.');if(location.hash==='#my-space')renderSpace()}catch(ex){err(ex.message)}});
+$('#listForm').addEventListener('submit',async function(e){e.preventDefault();var title=$('#lTitle').value.trim(),type=$('#lListingType').value,price=type==='SELL'?0:Number($('#lPrice').value),sale=$('#lSalePrice').value,dep=type==='SELL'?0:Number($('#lDep').value||0),method=$('#lContactMethod').value,wa=$('#lWhatsApp').value.trim(),loc=$('#lLoc').value.trim(),err=function(m){$('#listErr').textContent=m};if(title.length<3)return err('Give the item a name of at least 3 characters.');if(type!=='SELL'&&!(price>=1&&price<=5000))return err('Enter a daily rent between ₹1 and ₹5,000.');if(type!=='RENT'&&!(Number(sale)>=1&&Number(sale)<=200000))return err('Enter a selling price between ₹1 and ₹2,00,000.');if(!(dep>=0&&dep<=20000))return err('Deposit must be between ₹0 and ₹20,000.');if(method==='WHATSAPP'&&!/^(?:\\+?91[ -]?)?[6-9]\\d{9}$/.test(wa.replace(/[()\\s-]/g,'')))return err('Enter a valid WhatsApp number.');if(loc.length<2)return err('Tell students where to pick it up.');try{var fd=new FormData();fd.append('title',title);fd.append('cat',$('#lCat').value);fd.append('cond',$('#lCond').value);fd.append('listingType',type);fd.append('price',String(price));fd.append('salePrice',type==='RENT'?'':String(sale));fd.append('contactMethod',method);fd.append('whatsappNumber',wa);fd.append('deposit',String(dep));fd.append('loc',loc);fd.append('desc',$('#lDesc').value.trim());ui.photoFiles.forEach(function(file){fd.append('photos',file)});await api('/items',{method:'POST',body:fd});$('#dlgList').close();ui.tab='listings';await refresh();toast('Your listing is now published.');if(location.hash==='#my-space')renderSpace()}catch(ex){err(ex.message)}});
 async function actionRequest(path,success){try{await api(path,{method:'PATCH'});await refresh();toast(success||'Updated.')}catch(e){toast(e.message)}}
 
 $('#stayCreateBtn').addEventListener('click',openStayForm);
@@ -2702,6 +2708,10 @@ document.addEventListener('click', async function(e) {
     case 'rent':
       await sendRequest(id);
       break;
+    case 'buy-interest':
+      if(!me()){openAuth('login','Log in to contact the seller.');break;}
+      try{await api('/items/'+encodeURIComponent(id)+'/interest',{method:'POST'});toast('Your interest was emailed to the seller.');el.disabled=true;el.textContent='Interest sent';}catch(error){toast(error.message)}
+      break;
 
     case 'gallery-photo':
       var galleryMain=$('#itemGalleryMain');if(galleryMain){var galleryIt=itemById(id),galleryPhotos=galleryIt&&(galleryIt.photos&&galleryIt.photos.length?galleryIt.photos:(galleryIt.photo?[galleryIt.photo]:[])),galleryIndex=Number(el.getAttribute('data-index'));if(galleryPhotos&&galleryPhotos[galleryIndex]){galleryMain.src=galleryPhotos[galleryIndex];document.querySelectorAll('.gallery-thumb').forEach(function(t){t.classList.toggle('active',t===el)})}}
@@ -2802,9 +2812,12 @@ case 'message-owner':
   }
   break;
 
-case 'tab':
+case 'open-admin':
+      if(!me()){openAuth('login','Log in to access admin tools.');break;}
+      ui.adminNav=true;ui.tab='admin';$('#navAdmin').hidden=false;goToView('my-space');renderSpace();break;
+    case 'tab':
       ui.tab = el.getAttribute('data-tab');
-      if(['admin','stayApproval','printApproval','activity'].includes(ui.tab)){$('#navAdmin').hidden=false;}
+      if(['admin','stayApproval','printApproval','activity'].includes(ui.tab)){ui.adminNav=true;$('#navAdmin').hidden=false;}
       renderSpace();
       break;
 
