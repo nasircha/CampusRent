@@ -1702,7 +1702,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <div class="field"><label for="lCat">Category</label><select id="lCat"></select></div>
       <div class="field"><label for="lCond">Condition</label><select id="lCond"></select></div>
     </div>
-    <div class="field"><label for="lListingType">Listing type</label><select id="lListingType"><option value="RENT">Rent</option><option value="SELL">Sell</option><option value="BOTH">Rent + Sell</option></select></div>
+    <div class="field"><label for="lListingType">Listing type</label><select id="lListingType"><option value="RENT">Rent</option><option value="SELL">Sell</option></select></div>
     <div class="two" id="lRentFields"><div class="field"><label for="lPrice">Rent per day (&#8377;)</label><input id="lPrice" type="number" min="1" max="5000" inputmode="numeric" placeholder="25"></div><div class="field"><label for="lDep">Refundable deposit (&#8377;)</label><input id="lDep" type="number" min="0" max="20000" inputmode="numeric" placeholder="0" value="0"></div></div>
     <div class="field" id="lSaleField" hidden><label for="lSalePrice">Selling price (&#8377;)</label><input id="lSalePrice" type="number" min="1" max="200000" inputmode="numeric" placeholder="1500"></div>
     <div class="field"><label for="lContactMethod">Contact method</label><select id="lContactMethod"><option value="EMAIL">Email (registered email)</option><option value="WHATSAPP">WhatsApp</option></select><small class="hint">Choose one method. Your email address stays private.</small></div>
@@ -2137,7 +2137,7 @@ function openItem(id) {
   var u = me();
   var own = u && it.ownerId === u.id;
   var rented = it.status === 'rented';
-  var canRent = it.listingType !== 'SELL';
+  var canRent = it.listingType === 'RENT' || it.listingType === 'BOTH';
   var canSell = it.listingType === 'SELL' || it.listingType === 'BOTH';
   var btn = '';
   var form = '';
@@ -2155,7 +2155,7 @@ function openItem(id) {
   } else if (rented || it.status === 'paused') {
     btn = '<button class="btn" disabled>Currently unavailable</button>';
   } else if (!u) {
-    btn = '<button class="btn btn-primary" data-action="rent-login" data-id="' + it.id + '">Log in to continue</button>';
+    btn = '<button class="btn btn-primary" data-action="rent-login" data-id="' + it.id + '">' + (canSell && !canRent ? 'Log in to buy' : 'Log in to continue') + '</button>';
   } else {
     var alreadyRequested = !!state.rentals.some(function(r){return r.itemId===it.id && r.renterId===u.id && r.status==='pending'});
     if(canRent){
@@ -2168,13 +2168,13 @@ function openItem(id) {
       if(canRent) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('renting')+'">WhatsApp to rent</a>';
       if(canSell) btn += '<a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+waNumber+'?text='+waMessage('buying')+'">WhatsApp to buy</a>';
     }
-    if(canSell && it.contactMethod!=='WHATSAPP') btn += '<button class="btn" data-action="buy-interest" data-id="'+it.id+'">I want to buy</button>';
+    if(canSell && it.contactMethod!=='WHATSAPP') btn += '<button class="btn btn-primary" data-action="buy-interest" data-id="'+it.id+'">Buy</button>';
   }
 
   $('#itemBody').innerHTML =
     '<div class="dlg-head"><h2>' + esc(it.title) + '</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>' +
     '<div class="dimg">' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length?'<img id="itemGalleryMain" src="'+esc(photos[0])+'" alt="'+esc(it.title)+'">':'<span class="ph">'+phSvg(it.cat)+'</span>'})() + '</div>' + (function(){var photos=it.photos&&it.photos.length?it.photos:(it.photo?[it.photo]:[]);return photos.length>1?'<div class="item-photo-thumbs" aria-label="Product photos">'+photos.map(function(src,index){return '<button type="button" class="gallery-thumb '+(index===0?'active':'')+'" data-action="gallery-photo" data-id="'+esc(it.id)+'" data-index="'+index+'" aria-label="Show photo '+(index+1)+'"><img src="'+esc(src)+'" alt=""></button>'}).join('')+'</div>':''})() +
-    '<div class="facts">'+(it.listingType!=='SELL'?'<span class="lcd">'+inr(it.price)+'/day</span>':'')+(it.listingType!=='RENT'?'<span class="lcd">'+inr(it.salePrice)+' · Buy</span>':'')+(it.listingType!=='SELL'?'<span class="pill">Deposit '+inr(it.deposit)+'</span>':'')+'<span class="pill">'+(it.listingType==='BOTH'?'Rent + Sell':it.listingType==='SELL'?'For sale':'For rent')+'</span><span class="pill">'+esc(it.cond)+'</span><span class="pill">'+esc(catLabel(it.cat))+'</span></div>' +
+    '<div class="facts">'+(it.listingType!=='SELL'?'<span class="lcd">'+inr(it.price)+'/day</span>':'')+(it.listingType!=='RENT'?'<span class="lcd">'+inr(it.salePrice)+' · Buy</span>':'')+(it.listingType!=='SELL'?'<span class="pill">Deposit '+inr(it.deposit)+'</span>':'')+'<span class="pill">'+(it.listingType==='SELL'?'For sale':'For rent')+'</span><span class="pill">'+esc(it.cond)+'</span><span class="pill">'+esc(catLabel(it.cat))+'</span></div>' +
     (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') +
     '<p class="muted">Pickup: ' + esc(it.loc) + '<br>Listed by ' + esc(it.ownerName) + '</p>' +
     '<div class="item-rating-panel"><div><strong>★ '+(Number(it.ratingAverage)||0).toFixed(1)+'</strong> · '+Number(it.ratingCount||0)+' ratings</div><small>'+Number(it.usersUsedCount||0)+' students have rented this item</small><div id="itemRatingPanel"></div></div>' +
@@ -2622,7 +2622,7 @@ $('#authForm').addEventListener('submit',async function(e){
   }
   }finally{authSubmitting=false;authButton.disabled=false;}
 });
-function updateListingFields(){var type=$('#lListingType').value,contact=$('#lContactMethod').value,rent=type!=='SELL',sell=type!=='RENT',dialog=$('#dlgList'),title=$('#listTitle'),submit=$('#listForm button[type="submit"]');$('#lRentFields').hidden=!rent;$('#lSaleField').hidden=!sell;$('#lPrice').required=rent;$('#lSalePrice').required=sell;$('#lDep').required=rent;$('#lWhatsAppField').hidden=contact!=='WHATSAPP';$('#lWhatsApp').required=contact==='WHATSAPP';dialog.classList.toggle('listing-mode-sell',type==='SELL');dialog.classList.toggle('listing-mode-both',type==='BOTH');title.textContent=type==='SELL'?'Sell an item':type==='BOTH'?'List for rent or sell':'List an item';submit.textContent=type==='SELL'?'Publish sell listing':type==='BOTH'?'Publish rent + sell listing':'Publish rental listing';$('#lSalePrice').placeholder=type==='SELL'?'Enter selling price':'Selling price';}
+function updateListingFields(){var type=$('#lListingType').value,contact=$('#lContactMethod').value,isSell=type==='SELL',dialog=$('#dlgList'),title=$('#listTitle'),submit=$('#listForm button[type="submit"]');$('#lRentFields').hidden=isSell;$('#lSaleField').hidden=!isSell;$('#lPrice').required=!isSell;$('#lSalePrice').required=isSell;$('#lDep').required=!isSell;$('#lWhatsAppField').hidden=contact!=='WHATSAPP';$('#lWhatsApp').required=contact==='WHATSAPP';dialog.classList.toggle('listing-mode-sell',isSell);dialog.classList.remove('listing-mode-both');title.textContent=isSell?'Sell an item':'Rent an item';submit.textContent=isSell?'Publish sell listing':'Publish rental listing';$('#lSalePrice').placeholder='Enter selling price';}
 $('#lListingType').addEventListener('change',updateListingFields);$('#lContactMethod').addEventListener('change',updateListingFields);
 function openList(){if(!me()){ui.pending='list';openAuth('signup','Create an account to list your first item.');return}ui.photoFiles=[];ui.photoUrl='';$('#listForm').reset();$('#lPreviews').innerHTML='';$('#listErr').textContent='';updateListingFields();if(!$('#dlgList').open)$('#dlgList').showModal()}
 $('#lPhoto').addEventListener('change',function(){var files=Array.from(this.files||[]),box=$('#lPreviews');box.innerHTML='';ui.photoFiles=[];if(files.length>5){this.value='';$('#listErr').textContent='You can select a maximum of 5 photos.';return}for(var f of files){if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Use JPEG, PNG, WebP or GIF photos.';return}if(f.size>5*1024*1024){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Each photo must be 5 MB or smaller.';return}}ui.photoFiles=files;files.forEach(function(file,index){var wrap=document.createElement('div');wrap.className='photo-preview-tile';var img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Selected product photo '+(index+1);wrap.appendChild(img);var label=document.createElement('small');label.textContent=index===0?'Cover':'Photo '+(index+1);wrap.appendChild(label);box.appendChild(wrap)});$('#listErr').textContent=''});
