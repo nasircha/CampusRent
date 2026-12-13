@@ -1375,6 +1375,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 @media(max-width:700px){.top .wrap{min-height:0;gap:7px 12px}.brand{font-size:1.2rem}.brand svg{width:30px;height:30px}.nav{order:3;width:100%;margin:0;overflow-x:auto;gap:3px}.nav a{padding:9px 12px;font-size:13px}.auth{margin-left:auto}.premium-hero{padding:36px 0 25px}.premium-hero-inner{gap:20px}.hero-art{min-height:245px}.hero-sun{width:230px;height:230px}.hero-stats>div{padding:0 12px}.trust-strip{grid-template-columns:1fr;padding:12px 16px;gap:0;border-radius:15px;margin-bottom:24px}.trust-strip>div{justify-content:flex-start;border-right:0;border-bottom:1px solid #444;padding:12px 4px}.trust-strip>div:last-child{border-bottom:0}.home-assignment-promo{align-items:flex-start;flex-direction:column;padding:20px}.home-assignment-promo .btn{width:100%}}
 @media(max-width:380px){.hero-copy .btn{padding:0 16px}.hero-stats{gap:0}.hero-stats strong{font-size:1rem}.hero-stats span{font-size:10px}}
 
+
+/* Listing form clearly switches to a sale-focused state */
+#dlgList.listing-mode-sell .dlg-head h2{color:#8fcf9b}
+#dlgList.listing-mode-sell #lSaleField{padding:12px;border:1px solid #477b50;border-radius:10px;background:rgba(74,145,87,.10)}
+#dlgList.listing-mode-sell #lSaleField label{color:#a8dfaf}
+#dlgList.listing-mode-sell button[type="submit"]{background:#78b985;border-color:#78b985;color:#101b12}
+#dlgList.listing-mode-both #lSaleField{padding:10px;border:1px solid var(--line);border-radius:9px}
+
 </style>
 
 <script>(function(){function sizeTopbar(){var h=document.querySelector(".top"),m=document.querySelector("main");if(h&&m)m.style.paddingTop=h.offsetHeight+"px"}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sizeTopbar);else sizeTopbar();window.addEventListener("load",sizeTopbar);window.addEventListener("resize",sizeTopbar);})();</script>
@@ -2614,7 +2622,7 @@ $('#authForm').addEventListener('submit',async function(e){
   }
   }finally{authSubmitting=false;authButton.disabled=false;}
 });
-function updateListingFields(){var type=$('#lListingType').value,contact=$('#lContactMethod').value,rent=type!=='SELL';$('#lRentFields').hidden=!rent;$('#lSaleField').hidden=type==='RENT';$('#lPrice').required=rent;$('#lSalePrice').required=type!=='RENT';$('#lDep').required=rent;$('#lWhatsAppField').hidden=contact!=='WHATSAPP';$('#lWhatsApp').required=contact==='WHATSAPP';}
+function updateListingFields(){var type=$('#lListingType').value,contact=$('#lContactMethod').value,rent=type!=='SELL',sell=type!=='RENT',dialog=$('#dlgList'),title=$('#listTitle'),submit=$('#listForm button[type="submit"]');$('#lRentFields').hidden=!rent;$('#lSaleField').hidden=!sell;$('#lPrice').required=rent;$('#lSalePrice').required=sell;$('#lDep').required=rent;$('#lWhatsAppField').hidden=contact!=='WHATSAPP';$('#lWhatsApp').required=contact==='WHATSAPP';dialog.classList.toggle('listing-mode-sell',type==='SELL');dialog.classList.toggle('listing-mode-both',type==='BOTH');title.textContent=type==='SELL'?'Sell an item':type==='BOTH'?'List for rent or sell':'List an item';submit.textContent=type==='SELL'?'Publish sell listing':type==='BOTH'?'Publish rent + sell listing':'Publish rental listing';$('#lSalePrice').placeholder=type==='SELL'?'Enter selling price':'Selling price';}
 $('#lListingType').addEventListener('change',updateListingFields);$('#lContactMethod').addEventListener('change',updateListingFields);
 function openList(){if(!me()){ui.pending='list';openAuth('signup','Create an account to list your first item.');return}ui.photoFiles=[];ui.photoUrl='';$('#listForm').reset();$('#lPreviews').innerHTML='';$('#listErr').textContent='';updateListingFields();if(!$('#dlgList').open)$('#dlgList').showModal()}
 $('#lPhoto').addEventListener('change',function(){var files=Array.from(this.files||[]),box=$('#lPreviews');box.innerHTML='';ui.photoFiles=[];if(files.length>5){this.value='';$('#listErr').textContent='You can select a maximum of 5 photos.';return}for(var f of files){if(!/^image\/(jpeg|png|webp|gif)$/.test(f.type)){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Use JPEG, PNG, WebP or GIF photos.';return}if(f.size>5*1024*1024){this.value='';ui.photoFiles=[];box.innerHTML='';$('#listErr').textContent='Each photo must be 5 MB or smaller.';return}}ui.photoFiles=files;files.forEach(function(file,index){var wrap=document.createElement('div');wrap.className='photo-preview-tile';var img=document.createElement('img');img.src=URL.createObjectURL(file);img.alt='Selected product photo '+(index+1);wrap.appendChild(img);var label=document.createElement('small');label.textContent=index===0?'Cover':'Photo '+(index+1);wrap.appendChild(label);box.appendChild(wrap)});$('#listErr').textContent=''});
