@@ -29,6 +29,7 @@ async function uploadPhoto(file) {
   if (!response.ok || !result.secure_url) { const error = new Error('Photo upload failed. Please try again.'); error.status = 502; throw error; }
   return result.secure_url;
 }
+router.post('/:id/interest',requireAuth,async(req,res,next)=>{try{const item=await prisma.item.findUnique({where:{id:req.params.id},include:{owner:{select:{name:true,email:true}}}});if(!item||item.status!=='available'||!['SELL','BOTH'].includes(item.listingType))return res.status(404).json({error:'This item is not available to buy.'});if(item.ownerId===req.user.id)return res.status(400).json({error:'You cannot request your own item.'});const {sendListingInterestEmail}=require('../services/email');await sendListingInterestEmail(item.owner.email,{ownerName:item.owner.name,itemTitle:item.title,buyerName:req.user.name,buyerEmail:req.user.email,price:item.salePrice});res.json({ok:true});}catch(e){next(e)}});
 router.patch('/:id/status', requireAuth, async (req, res, next) => { try { const item = await prisma.item.findUnique({ where: { id: req.params.id } }); if (!item || item.ownerId !== req.user.id) return res.status(404).json({ error: 'Listing not found.' }); if (item.status === 'rented') return res.status(409).json({ error: 'A rented item cannot be paused.' }); const status = item.status === 'paused' ? 'available' : 'paused'; await prisma.item.update({ where: { id: item.id }, data: { status } }); res.json({ ok: true, status }); } catch (e) { next(e); } });
 router.delete('/:id', requireAuth, async (req, res, next) => {
   try {
@@ -51,5 +52,5 @@ router.delete('/:id', requireAuth, async (req, res, next) => {
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
-function formatItem(i) { return { id: i.id, title: i.title, cat: i.cat, cond: i.cond, price: i.price, deposit: i.deposit, loc: i.loc, desc: i.desc, photo: i.photo, photos: i.photos && i.photos.length ? i.photos : (i.photo ? [i.photo] : []), status: i.status, createdAt: i.createdAt, ownerId: i.ownerId, ownerName: i.owner?.name || '' }; }
+function formatItem(i) { return { id:i.id,title:i.title,cat:i.cat,cond:i.cond,price:i.price,salePrice:i.salePrice,listingType:i.listingType||'RENT',contactMethod:i.contactMethod||'EMAIL',whatsappNumber:i.contactMethod==='WHATSAPP'?i.whatsappNumber:'',deposit:i.deposit,loc:i.loc,desc:i.desc,photo:i.photo,photos:i.photos&&i.photos.length?i.photos:(i.photo?[i.photo]:[]),status:i.status,createdAt:i.createdAt,ownerId:i.ownerId,ownerName:i.owner?.name||'' }; }
 module.exports = router;
