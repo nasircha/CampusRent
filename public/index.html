@@ -833,6 +833,58 @@ body.chat-fullscreen>.top,body.chat-fullscreen>.mobile-bottom-nav,body.chat-full
 #viewMsgs.chat-screen-open .chat-composer{padding:9px!important}
 #viewMsgs.chat-screen-open .chat-composer input{height:41px!important;font-size:16px!important}
 }
+
+/* Larger, clearer contacts and a more polished conversation panel */
+#viewMsgs .messages-page-heading h1{font-size:32px!important;letter-spacing:-1px!important}
+#viewMsgs .messages-page-heading p{font-size:13px!important}
+#viewMsgs .chat-layout{grid-template-columns:minmax(310px,380px) minmax(0,1fr)!important;height:min(760px,calc(100dvh - 205px))!important;min-height:560px!important;border-radius:20px!important;border-color:#39382f!important;box-shadow:0 22px 70px rgba(0,0,0,.28)!important}
+#viewMsgs .direct-search{padding:22px 20px 18px!important}
+#viewMsgs .direct-search label{font-size:19px!important;margin-bottom:14px!important}
+#viewMsgs .direct-search input{height:46px!important;border-radius:12px!important;font-size:14px!important}
+#viewMsgs #conversationList{padding:10px!important}
+#viewMsgs .conversation-item{min-height:86px!important;gap:14px!important;padding:12px 13px!important;border-radius:14px!important}
+#viewMsgs .conversation-avatar{width:54px!important;height:54px!important;flex-basis:54px!important;font-size:19px!important;border-width:2px!important}
+#viewMsgs .conversation-copy strong{font-size:14px!important}
+#viewMsgs .conversation-copy small{font-size:12px!important;margin-top:7px!important}
+#viewMsgs .conversation-time{font-size:11px!important}
+#viewMsgs .chat-header{min-height:82px!important;flex-basis:82px!important;padding:13px 22px!important;font-size:16px!important}
+#viewMsgs .chat-header img{width:48px!important;height:48px!important;flex-basis:48px!important;border:2px solid #625338!important;border-radius:50%!important;object-fit:cover!important}
+#viewMsgs .chat-header .chat-header-copy{display:flex!important;flex-direction:column!important;gap:4px!important}
+#viewMsgs .chat-header .chat-header-copy strong{font-size:15px!important;color:#f6f4ee!important}
+#viewMsgs .chat-header .chat-header-copy small{font-size:11px!important;color:#aaa79a!important}
+#viewMsgs .chat-messages{padding:26px clamp(16px,4vw,48px)!important}
+#viewMsgs .chat-bubble{padding:12px 16px!important;font-size:14px!important;line-height:1.6!important;max-width:min(74%,560px)!important;border-radius:19px!important}
+#viewMsgs .chat-composer{padding:15px 20px!important;gap:12px!important}
+#viewMsgs .chat-composer input{height:48px!important;font-size:14px!important;padding:0 18px!important}
+#viewMsgs .chat-composer .btn{min-height:44px!important;padding:0 22px!important}
+#viewMsgs .chat-back-btn{display:none!important}
+@media(max-width:760px){
+#viewMsgs{padding:14px 0 26px!important}
+#viewMsgs>.wrap{padding-left:14px!important;padding-right:14px!important}
+#viewMsgs .messages-page-heading h1{font-size:27px!important}
+#viewMsgs .chat-layout{display:block!important;height:calc(100dvh - 185px)!important;min-height:440px!important;max-height:none!important;border-radius:16px!important}
+#viewMsgs .chat-sidebar{width:100%!important;height:100%!important;border-right:0!important}
+#viewMsgs .direct-search{padding:17px 16px 13px!important}
+#viewMsgs .direct-search label{font-size:17px!important}
+#viewMsgs #conversationList{padding:8px!important}
+#viewMsgs .conversation-item{min-height:82px!important;padding:10px 11px!important}
+#viewMsgs .conversation-avatar{width:50px!important;height:50px!important;flex-basis:50px!important}
+#viewMsgs .chat-window{display:none!important;width:100%!important;height:100%!important}
+#viewMsgs .chat-layout.chat-open .chat-sidebar{display:none!important}
+#viewMsgs .chat-layout.chat-open .chat-window{display:flex!important}
+#viewMsgs .chat-header{min-height:70px!important;flex-basis:70px!important;padding:10px 13px!important}
+#viewMsgs .chat-header img{width:42px!important;height:42px!important;flex-basis:42px!important}
+#viewMsgs .chat-back-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border:1px solid #454238!important;border-radius:50%!important;background:#25241f!important;color:#f4e7c5!important;font-size:25px!important}
+#viewMsgs .chat-messages{padding:18px 13px!important}
+#viewMsgs .chat-bubble{max-width:84%!important;padding:10px 13px!important;font-size:13px!important}
+#viewMsgs .chat-composer{padding:10px 11px max(10px,env(safe-area-inset-bottom))!important;gap:8px!important}
+#viewMsgs .chat-composer input{height:44px!important;font-size:16px!important}
+#viewMsgs .chat-composer .btn{min-height:42px!important;padding:0 16px!important}
+body.chat-fullscreen{overflow:auto!important}
+#viewMsgs.chat-screen-open{position:relative!important;inset:auto!important;z-index:auto!important;width:auto!important;height:auto!important;min-height:0!important;overflow:visible!important}
+#viewMsgs.chat-screen-open .chat-layout{height:calc(100dvh - 125px)!important;min-height:420px!important}
+}
+@media(max-width:380px){#viewMsgs .conversation-item{gap:9px!important;padding:9px!important}#viewMsgs .conversation-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}}
 </style>
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
@@ -2531,10 +2583,9 @@ function formatMessageTime(date) {
   });
 }
 function setMobileChatFullscreen(open){
-  var enabled=!!open&&window.matchMedia('(max-width: 760px)').matches;
-  document.body.classList.toggle('chat-fullscreen',enabled);
   var view=$('#viewMsgs');
-  if(view)view.classList.toggle('chat-screen-open',enabled);
+  document.body.classList.remove('chat-fullscreen');
+  if(view)view.classList.toggle('chat-screen-open',!!open&&window.matchMedia('(max-width: 760px)').matches);
 }
 
 async function openDirectChat(id, silent) {
@@ -2549,7 +2600,7 @@ async function openDirectChat(id, silent) {
     activeDirectChatId=id;
     if(!silent) startChatAutoRefresh();
     var otherName=(data.other&&data.other.name)||(data.chat&&data.chat.starterId===me().id&&data.chat.receiver&&data.chat.receiver.name)||(data.chat&&data.chat.starterId!==me().id&&data.chat.starter&&data.chat.starter.name)||'Student';
-    $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button><span>'+esc(otherName)+'</span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
+    var otherUser=data.other||(data.chat&&data.chat.starterId===me().id?data.chat.receiver:data.chat&&data.chat.starter)||{}; var otherPhoto=otherUser.profilePhoto?'<img src="'+esc(otherUser.profilePhoto)+'" alt="">':'<span class="conversation-avatar">'+esc(String(otherName).trim().charAt(0).toUpperCase()||'S')+'</span>'; $('#chatHeader').innerHTML='<button type="button" class="chat-back-btn" data-action="back-to-chat-list" aria-label="Back to chats">‹</button>'+otherPhoto+'<span class="chat-header-copy"><strong>'+esc(otherName)+'</strong><small>CampusRent student</small></span>'; $('.chat-layout').classList.add('chat-open'); setMobileChatFullscreen(true);
     var html=(data.messages||[]).map(function(m){
       var mine=m.senderId===me().id;
       return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
