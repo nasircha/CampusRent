@@ -436,6 +436,24 @@
 }
 </style>
 
+
+<style>
+/* Mobile nav: close menus on navigation and highlight only the active icon and label. */
+@media(max-width:700px){
+  .mobile-bottom-nav a[aria-current="page"],
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-current="page"]{
+    color:var(--yellow)!important;
+    background:transparent!important;
+    border-color:transparent!important;
+    box-shadow:none!important;
+  }
+  .mobile-bottom-nav a[aria-current="page"] .mbn-icon,
+  .mobile-bottom-nav .mbn-menu-wrap>button[aria-current="page"] .mbn-icon{
+    color:var(--yellow)!important;
+    background:transparent!important;
+  }
+}
+</style>
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
@@ -2656,6 +2674,21 @@ function syncMobileBottomNav(){
     if(link.getAttribute('data-mobile-view')===current)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
+  var sectionsMenu=$('#mobileSectionsMenu'),profileMenu=$('#mobileProfileMenu');
+  if(sectionsMenu)sectionsMenu.hidden=true;
+  if(profileMenu)profileMenu.hidden=true;
+  var sectionsTrigger=document.querySelector('[data-action="toggle-mobile-sections"]');
+  var profileTrigger=document.querySelector('[data-action="toggle-mobile-profile"]');
+  if(sectionsTrigger){
+    sectionsTrigger.setAttribute('aria-expanded','false');
+    if(['stays','assignments','quick-print'].includes(current))sectionsTrigger.setAttribute('aria-current','page');
+    else sectionsTrigger.removeAttribute('aria-current');
+  }
+  if(profileTrigger){
+    profileTrigger.setAttribute('aria-expanded','false');
+    if(current==='my-space')profileTrigger.setAttribute('aria-current','page');
+    else profileTrigger.removeAttribute('aria-current');
+  }
 }
 function route() {
   syncMobileBottomNav();
