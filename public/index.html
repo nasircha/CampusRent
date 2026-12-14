@@ -1412,6 +1412,54 @@ main>section{min-width:0}
   #viewMsgs.inbox-screen-open #conversationList{padding:8px 10px!important}
 }
 </style>
+
+<style id="messages-inbox-header-actually-attached">
+/* Keep the real site header (brand, full nav and signed-in profile) attached to Inbox. */
+@media(max-width:760px){
+  body:has(#viewMsgs.inbox-screen-open)>header.top,
+  body:has(#viewMsgs.chat-screen-open)>header.top{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;top:0!important;left:0!important;right:0!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    z-index:99999!important;transform:none!important;background:#10100d!important;
+    overflow:visible!important;
+  }
+  body:has(#viewMsgs.inbox-screen-open)>header.top .wrap,
+  body:has(#viewMsgs.chat-screen-open)>header.top .wrap{
+    display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+    width:100%!important;max-width:none!important;min-height:0!important;
+    padding:9px 14px 8px!important;gap:7px 12px!important;
+  }
+  body:has(#viewMsgs.inbox-screen-open)>header.top .brand,
+  body:has(#viewMsgs.chat-screen-open)>header.top .brand{display:flex!important;visibility:visible!important}
+  body:has(#viewMsgs.inbox-screen-open)>header.top nav.nav,
+  body:has(#viewMsgs.chat-screen-open)>header.top nav.nav{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    order:3!important;flex:1 0 100%!important;width:100%!important;
+    max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+    flex-wrap:nowrap!important;white-space:nowrap!important;gap:18px!important;
+    padding:5px 0 3px!important;margin:0!important;scrollbar-width:none!important;
+  }
+  body:has(#viewMsgs.inbox-screen-open)>header.top nav.nav::-webkit-scrollbar,
+  body:has(#viewMsgs.chat-screen-open)>header.top nav.nav::-webkit-scrollbar{display:none!important}
+  body:has(#viewMsgs.inbox-screen-open)>header.top .auth,
+  body:has(#viewMsgs.chat-screen-open)>header.top .auth{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+    margin-left:auto!important;order:2!important;
+  }
+  body:has(#viewMsgs.inbox-screen-open)>header.top .who,
+  body:has(#viewMsgs.chat-screen-open)>header.top .who{display:flex!important;visibility:visible!important}
+  #viewMsgs.inbox-screen-open,#viewMsgs.chat-screen-open{
+    top:var(--cr-inbox-header-height,126px)!important;
+    height:calc(100dvh - var(--cr-inbox-header-height,126px))!important;
+    max-height:calc(100dvh - var(--cr-inbox-header-height,126px))!important;
+  }
+}
+@media(max-width:420px){
+  :root{--cr-inbox-header-height:132px}
+}
+</style>
+
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
