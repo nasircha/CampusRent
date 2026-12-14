@@ -2762,7 +2762,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <a id="navBrowse" href="#browse">Home</a>
   <a id="navStays" href="#stays">Hostel &amp; Flats</a>
   <a id="navQuickPrint" href="#quick-print">Quick Print</a>
-  <a id="navMessages" href="#messages">Messages<span class="nav-alert-badge" id="messagesNavBadge" hidden></span></a>
   <a id="navAssignments" href="#assignments">Assignments</a>
   <a id="navAdmin" href="#my-space" data-action="open-admin" hidden>Admin</a>
 </nav>
@@ -2866,40 +2865,6 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <p class="stay-footnote">Only admin-approved print shops appear here. Prices and turnaround times are provided by shop owners; confirm before placing an order.</p>
  </div>
 </section>
-    <section id="viewMsgs" class="messages-view space" hidden>
-      <div class="wrap">
-        <header class="messages-page-heading">
-          <div><h1>Messages</h1><p>Talk directly with students on your campus.</p></div>
-        </header>
-        <div class="chat-layout" aria-label="Messages inbox">
-          <aside class="chat-sidebar">
-            <div class="inbox-topline"><div><span class="inbox-kicker">YOUR SPACE</span><h2>Inbox</h2></div><span class="inbox-live-dot" title="Your inbox"></span></div>
-            <div class="direct-search">
-              <label for="directUserSearch">FIND A STUDENT</label>
-              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Search Gmail username" autocomplete="off"></div>
-              <div id="directSearchResults" aria-live="polite"></div>
-            </div>
-            <div class="conversation-list-heading"><span>RECENT CHATS</span><small>Private conversations</small></div>
-            <div id="conversationList">
-              <div class="inbox-empty"><span class="empty-chat-icon">✉</span><strong>Your inbox is ready</strong><small>Message a student from an item, or search their Gmail username above.</small><button class="btn btn-primary" data-action="browse-from-chat">Explore items</button></div>
-            </div>
-          </aside>
-          <section class="chat-window" aria-label="Conversation">
-            <div id="chatHeader" class="chat-header">
-              <div class="chat-welcome-icon">✳</div><div><strong>Your conversations</strong><small>Choose a student to start chatting</small></div>
-            </div>
-            <div id="chatMessages" class="chat-messages">
-              <div class="chat-welcome"><div class="chat-welcome-art"><span>✳</span><i></i><b></b></div><h2>Good conversations start here.</h2><p>Select a chat from your inbox, or find a student by their Gmail username.</p></div>
-            </div>
-            <form id="chatForm" class="chat-composer" hidden>
-              <input id="chatInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
-              <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
-            </form>
-          </section>
-        </div>
-      </div>
-    </section>
-
   <section id="viewSpace" class="space" hidden>
     <div class="wrap" id="spaceBody"></div>
   </section>
@@ -2910,7 +2875,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       <section class="help-section"><h2>How to create an account</h2><ol class="help-steps"><li><strong>Open Sign up</strong><p>Select Sign up in the top navigation.</p></li><li><strong>Enter your details</strong><p>Provide your full name, email address and a password with at least 8 characters. You can also add your college or university name.</p></li><li><strong>Verify your email</strong><p>Check your inbox or spam folder for the 6-digit OTP, enter it and submit.</p></li><li><strong>Start using CampusRent</strong><p>Once your email is verified, your account is created. Log in with your email and password whenever you return.</p></li></ol><p class="help-note">Keep your password private. Never share an email OTP or password with anyone.</p></section>
       <section class="help-section"><h2>How to rent an item</h2><ol class="help-steps"><li><strong>Browse available items</strong><p>Explore the home page, use categories or search to find calculators, stationery, drafting tools, lab equipment, books, electronics and more.</p></li><li><strong>Check the listing</strong><p>Review photos, condition, daily rent, refundable deposit (if any), and pickup location.</p></li><li><strong>Message the owner</strong><p>Open the item and select “Message about this item” to contact its owner directly. Agree on availability, rental dates and handover details in Messages before making arrangements.</p></li><li><strong>Coordinate and return</strong><p>Use Messages to agree on handover details. Return the item as agreed and coordinate with the owner to complete the return.</p></li></ol></section>
       <section class="help-section"><h2>How to list an item and earn</h2><ol class="help-steps"><li><strong>Open My space</strong><p>Log in, open My space and choose the option to add an item.</p></li><li><strong>Add clear details</strong><p>Enter the item name, category, condition, daily rent, deposit (if applicable), pickup spot and description. Add up to five clear photos.</p></li><li><strong>Manage your listings</strong><p>Use My space to view and manage your listings. Open Messages to discuss an item directly with another student.</p></li><li><strong>Mark the item returned</strong><p>After the item is physically returned, mark the rental as returned so the listing can become available again.</p></li></ol></section>
-      <section class="help-section"><h2>What else can I do?</h2><div class="help-grid"><article><h3>My space</h3><p>Manage your listings, incoming requests, outgoing rentals and rental activity.</p></article><article><h3>Messages</h3><p>Chat with other students to discuss item details, pickup, handover and return arrangements.</p></article><article><h3>Ratings</h3><p>Share a rating after a rental has been completed and the item returned.</p></article><article><h3>College discovery</h3><p>CampusRent is designed for students across colleges. Add your college to your profile to help show relevant campus listings.</p></article></div></section>
+      <section class="help-section"><h2>What else can I do?</h2><div class="help-grid"><article><h3>My space</h3><p>Manage your listings, incoming requests, outgoing rentals and rental activity.</p></article><article><h3>Ratings</h3><p>Share a rating after a rental has been completed and the item returned.</p></article><article><h3>College discovery</h3><p>CampusRent is designed for students across colleges. Add your college to your profile to help show relevant campus listings.</p></article></div></section>
       <section class="help-section"><h2>Important things to know</h2><p>CampusRent helps students discover items and manage rental requests. Students should agree directly on handover, payment, deposits and return arrangements. Payments are not collected or held by CampusRent. Inspect an item at handover, agree on its condition and terms, and meet in a safe, suitable campus location.</p><p class="help-muted">CampusRent is currently in a testing phase, so features and the interface may change.</p></section>
       <section class="help-section"><h2>Need more information?</h2><p>If you have any questions, need help using CampusRent, or want to share a suggestion, feel free to contact us by email.</p><p><strong>Email:</strong> <a href="mailto:mdnasirhussain@gmail.com">mdnasirhussain@gmail.com</a></p></section>
       </div></section>
@@ -3485,9 +3450,7 @@ function openItem(id) {
   var photos = it.photos && it.photos.length ? it.photos : (it.photo ? [it.photo] : []);
   var messageBtn = own
     ? '<button class="btn" disabled>This is your listing</button>'
-    : (u
-      ? '<button class="btn btn-primary" data-action="message-owner" data-id="' + esc(it.id) + '">Message about this item</button>'
-      : '<button class="btn btn-primary" data-action="open-login">Log in to message</button>');
+    : '';
   var gallery = photos.length
     ? '<img id="itemGalleryMain" src="' + esc(photos[0]) + '" alt="' + esc(it.title) + '">'
     : '<span class="ph">' + phSvg(it.cat) + '</span>';
@@ -3614,7 +3577,7 @@ function renderAssignmentPosts(){
       }
     }
     var description=p.description&&p.description!=='Available for writing help.'?'<p class="assignment-description">'+esc(p.description)+'</p>':'<p class="assignment-description">Available to discuss your assignment or lab file. Connect to know more.</p>';
-    return '<article class="assignment-card"><div class="assignment-card-top"><span class="assignment-tag">✎ '+esc(p.title||'Assignment')+'</span><span class="assignment-format">WRITING SAMPLE</span></div>'+description+sample+'<div class="assignment-byline">By <strong>'+esc(p.userName)+'</strong>'+(p.college?' · '+esc(p.college):'')+'</div><div class="assignment-actions">'+(own?'<button class="btn" type="button" data-assignment-delete="'+esc(p.id)+'">Remove my post</button>':'<button class="btn btn-primary" type="button" data-assignment-contact="'+esc(p.userId)+'">Message writer ↗</button>')+'</div></article>';
+    return '<article class="assignment-card"><div class="assignment-card-top"><span class="assignment-tag">✎ '+esc(p.title||'Assignment')+'</span><span class="assignment-format">WRITING SAMPLE</span></div>'+description+sample+'<div class="assignment-byline">By <strong>'+esc(p.userName)+'</strong>'+(p.college?' · '+esc(p.college):'')+'</div><div class="assignment-actions">'+(own?'<button class="btn" type="button" data-assignment-delete="'+esc(p.id)+'">Remove my post</button>':'')+'</div></article>';
   }).join("");
 }
 $("#assignmentCreateBtn").addEventListener("click",function(){if(!me()){ui.pending=null;openAuth("login","Log in to create an assignment post.");return;}$("#assignmentForm").reset();$("#assignmentError").textContent="";$("#assignmentPosterName").value=me().name||"";$("#assignmentSample").required=true;$("#dlgAssignment").showModal()});
@@ -3847,7 +3810,8 @@ function syncMobileBottomNav(){
 function route() {
   syncMobileBottomNav();
   var space = location.hash === '#my-space';
-  var messages = location.hash === '#messages';
+  var messages = false;
+  if (location.hash === '#messages') history.replaceState({campusRentHome:true},'',location.pathname+location.search+'#browse');
   var help = location.hash === '#help';
   var assignments = location.hash === '#assignments';
   var stays = location.hash === '#stays';
