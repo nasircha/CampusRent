@@ -1307,6 +1307,111 @@ main>section{min-width:0}
   }
 }
 </style>
+
+<style id="campusrent-inbox-homepage-design">
+/* Inbox follows the same CampusRent home-page charcoal, gold and editorial header style. */
+#viewMsgs .messages-page-heading{
+  padding:22px 0 16px!important;margin:0 auto 14px!important;
+  border-bottom:1px solid #39372a!important;
+}
+#viewMsgs .messages-page-heading h1{
+  color:#f3f1e8!important;font-size:clamp(26px,3vw,36px)!important;
+  letter-spacing:-.04em!important;font-weight:850!important;
+}
+#viewMsgs .messages-page-heading h1:after{
+  content:".";color:#e6c75a!important;
+}
+#viewMsgs .messages-page-heading p{
+  color:#aaa99d!important;font-size:13px!important;
+}
+#viewMsgs .chat-layout{
+  border:1px solid #39372a!important;border-radius:16px!important;
+  background:linear-gradient(135deg,#1b1a14,#11110e 72%)!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.24)!important;overflow:hidden!important;
+}
+#viewMsgs .chat-sidebar{
+  background:linear-gradient(180deg,#1b1a14,#15150f)!important;
+  border-right:1px solid #39372a!important;
+}
+#viewMsgs .inbox-topline{
+  min-height:94px!important;padding:19px 20px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  background:radial-gradient(ellipse at 88% 25%,rgba(230,199,90,.14),transparent 42%),linear-gradient(115deg,#242218,#171710)!important;
+  border-bottom:1px solid #39372a!important;
+}
+#viewMsgs .inbox-kicker{
+  display:block!important;margin-bottom:7px!important;color:#e6c75a!important;
+  font:700 9px var(--font-mono)!important;letter-spacing:.18em!important;
+}
+#viewMsgs .inbox-topline h2{
+  margin:0!important;color:#f3f1e8!important;font-size:25px!important;
+  line-height:1!important;letter-spacing:-.04em!important;font-weight:850!important;
+}
+#viewMsgs .inbox-live-dot{
+  width:10px!important;height:10px!important;flex:0 0 10px!important;
+  background:#e6c75a!important;box-shadow:0 0 0 6px rgba(230,199,90,.1),0 0 18px rgba(230,199,90,.35)!important;
+}
+#viewMsgs .direct-search{
+  padding:15px 17px 14px!important;background:#181811!important;
+  border-bottom:1px solid #39372a!important;
+}
+#viewMsgs .direct-search label{
+  display:block!important;margin:0 0 9px!important;color:#cbb96c!important;
+  font:700 9px var(--font-mono)!important;letter-spacing:.14em!important;
+}
+#viewMsgs .message-search-field{
+  min-height:44px!important;padding:0 12px!important;border-radius:9px!important;
+  background:#10100d!important;border:1px solid #49432c!important;
+}
+#viewMsgs .message-search-field input{
+  min-width:0!important;font-size:13px!important;color:#f3f1e8!important;
+}
+#viewMsgs .conversation-list-heading{
+  min-height:48px!important;padding:14px 17px 10px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  background:#15150f!important;border:0!important;border-bottom:1px solid #39372a!important;
+}
+#viewMsgs .conversation-list-heading>span{
+  color:#e6c75a!important;font:700 9px var(--font-mono)!important;letter-spacing:.15em!important;
+}
+#viewMsgs .conversation-list-heading small{color:#8f8c7e!important;font-size:10px!important}
+#viewMsgs #conversationList{
+  padding:9px!important;background:#15150f!important;
+}
+#viewMsgs #conversationList .conversation-item{
+  min-height:66px!important;padding:10px 11px!important;margin:0 0 6px!important;
+  border:1px solid transparent!important;border-radius:11px!important;
+  background:rgba(255,255,255,.018)!important;
+}
+#viewMsgs #conversationList .conversation-item:hover{
+  background:rgba(230,199,90,.07)!important;border-color:rgba(230,199,90,.2)!important;
+}
+#viewMsgs #conversationList .conversation-item.active{
+  background:linear-gradient(100deg,rgba(230,199,90,.16),rgba(230,199,90,.045))!important;
+  border-color:rgba(230,199,90,.42)!important;box-shadow:inset 3px 0 #e6c75a!important;
+}
+#viewMsgs #conversationList .conversation-avatar{
+  border-radius:10px!important;background:#e6c75a!important;color:#15140f!important;
+}
+#viewMsgs #conversationList .conversation-copy strong{color:#f3f1e8!important;font-size:13px!important}
+#viewMsgs #conversationList .conversation-copy small{color:#aaa99d!important;font-size:11px!important}
+#viewMsgs #conversationList .conversation-time{color:#8f8c7e!important;font-size:10px!important}
+#viewMsgs .inbox-empty{
+  margin:12px 4px!important;padding:28px 18px!important;border:1px dashed #49432c!important;
+  border-radius:13px!important;background:rgba(230,199,90,.035)!important;color:#f3f1e8!important;
+}
+#viewMsgs .inbox-empty strong{color:#f3f1e8!important}
+#viewMsgs .inbox-empty small{color:#aaa99d!important}
+@media(max-width:760px){
+  #viewMsgs.inbox-screen-open .inbox-topline{
+    min-height:82px!important;padding:15px 17px!important;
+  }
+  #viewMsgs.inbox-screen-open .inbox-topline h2{font-size:23px!important}
+  #viewMsgs.inbox-screen-open .direct-search{padding:12px 14px!important}
+  #viewMsgs.inbox-screen-open .conversation-list-heading{padding:12px 14px 9px!important}
+  #viewMsgs.inbox-screen-open #conversationList{padding:8px 10px!important}
+}
+</style>
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
