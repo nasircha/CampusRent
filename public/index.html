@@ -4475,3 +4475,36 @@ if(!navigator.onLine)showNetworkOffline();
   header.top .auth { margin-left:auto!important; }
 }
 </style>
+
+<style id="campusrent-mobile-inbox-navigation-final">
+/* Mobile Messages: final override for inbox + active chat navigation */
+@media(max-width:760px){
+  body:has(#viewMsgs.inbox-screen-open)>header.top,
+  body:has(#viewMsgs.chat-screen-open)>header.top{
+    display:block!important;visibility:visible!important;opacity:1!important;
+    position:fixed!important;top:0!important;left:0!important;right:0!important;
+    width:100%!important;height:auto!important;z-index:50000!important;
+    background:#10100D!important;transform:none!important;
+  }
+  body:has(#viewMsgs.inbox-screen-open)>header.top nav.nav,
+  body:has(#viewMsgs.chat-screen-open)>header.top nav.nav{
+    display:flex!important;visibility:visible!important;opacity:1!important;
+  }
+  #viewMsgs.inbox-screen-open,
+  #viewMsgs.chat-screen-open,
+  #viewMsgs.chat-screen-open:has(#chatInput:focus){
+    position:fixed!important;inset:var(--cr-mobile-header-height,108px) 0 0!important;
+    top:var(--cr-mobile-header-height,108px)!important;left:0!important;right:0!important;bottom:0!important;
+    width:100vw!important;height:calc(100dvh - var(--cr-mobile-header-height,108px))!important;
+    min-height:0!important;max-height:calc(100dvh - var(--cr-mobile-header-height,108px))!important;
+    z-index:20000!important;margin:0!important;overflow:hidden!important;
+  }
+  #viewMsgs.inbox-screen-open>.wrap,
+  #viewMsgs.chat-screen-open>.wrap,
+  #viewMsgs.chat-screen-open:has(#chatInput:focus)>.wrap{
+    height:100%!important;min-height:0!important;max-height:100%!important;
+    padding:0 0 env(safe-area-inset-bottom)!important;margin:0!important;
+  }
+}
+@media(max-width:420px){:root{--cr-mobile-header-height:108px}}
+</style>
