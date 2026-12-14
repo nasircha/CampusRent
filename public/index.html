@@ -4272,7 +4272,7 @@ if(!navigator.onLine)showNetworkOffline();
 <style id="messages-keyboard-stable-final">
 @media(max-width:760px){
  body.chat-fullscreen{height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important}
- body.chat-fullscreen .top,body.chat-fullscreen .mobile-bottom-nav,body.chat-fullscreen footer{display:none!important;visibility:hidden!important}
+ body.chat-fullscreen .mobile-bottom-nav,body.chat-fullscreen footer{display:none!important;visibility:hidden!important}
  body.chat-fullscreen main{padding:0!important;margin:0!important;overflow:hidden!important}
  #viewMsgs.chat-screen-open{display:block!important;position:fixed!important;inset:var(--chat-vv-top,0px) 0 auto 0!important;width:100vw!important;height:var(--chat-vv-height,100dvh)!important;min-height:0!important;max-height:var(--chat-vv-height,100dvh)!important;margin:0!important;padding:0!important;overflow:hidden!important;z-index:20000!important}
  #viewMsgs.chat-screen-open>.wrap{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;overflow:hidden!important;gap:0!important}
@@ -4508,3 +4508,58 @@ if(!navigator.onLine)showNetworkOffline();
 }
 @media(max-width:420px){:root{--cr-mobile-header-height:108px}}
 </style>
+
+
+<style id="campusrent-mobile-messages-header-unified-final">
+@media(max-width:760px){
+ body:has(#viewMsgs.inbox-screen-open)>header.top,body:has(#viewMsgs.chat-screen-open)>header.top{
+  display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;
+  top:0!important;left:0!important;right:0!important;width:100%!important;height:auto!important;
+  z-index:60000!important;transform:none!important;background:#10100D!important;
+ }
+ body:has(#viewMsgs.inbox-screen-open)>header.top nav.nav,body:has(#viewMsgs.chat-screen-open)>header.top nav.nav{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+ }
+ #viewMsgs.inbox-screen-open,#viewMsgs.chat-screen-open{
+  position:fixed!important;top:var(--cr-mobile-header-height,108px)!important;left:0!important;right:0!important;bottom:0!important;
+  width:100vw!important;height:calc(100dvh - var(--cr-mobile-header-height,108px))!important;
+  min-height:0!important;max-height:calc(100dvh - var(--cr-mobile-header-height,108px))!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;z-index:20000!important;
+ }
+ #viewMsgs.inbox-screen-open>.wrap,#viewMsgs.chat-screen-open>.wrap{
+  display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:0 0 env(safe-area-inset-bottom)!important;overflow:hidden!important;
+ }
+ #viewMsgs.inbox-screen-open .chat-layout,#viewMsgs.chat-screen-open .chat-layout{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;margin:0!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;
+ }
+ #viewMsgs.inbox-screen-open .chat-sidebar{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;
+  border:0!important;border-radius:0!important;
+ }
+ #viewMsgs.inbox-screen-open #conversationList{
+  flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+}
+</style>
+<script id="campusrent-measure-mobile-messages-header">
+(function(){
+ function sync(){
+  var v=document.getElementById('viewMsgs');
+  if(!v||(!v.classList.contains('inbox-screen-open')&&!v.classList.contains('chat-screen-open')))return;
+  var h=document.querySelector('header.top');if(!h)return;
+  var n=Math.ceil(h.getBoundingClientRect().height);
+  if(n>0)document.documentElement.style.setProperty('--cr-mobile-header-height',n+'px');
+ }
+ window.addEventListener('resize',sync,{passive:true});
+ window.addEventListener('orientationchange',sync,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',sync,{passive:true});
+ document.addEventListener('click',function(){requestAnimationFrame(sync)},true);
+ document.addEventListener('DOMContentLoaded',sync);setTimeout(sync,0);
+})();
+</script>
