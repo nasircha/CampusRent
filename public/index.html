@@ -1555,6 +1555,72 @@ footer{border-color:var(--line)!important;color:var(--muted)!important}
  .quick-print-card,.assignment-card,.help-section,.help-grid article{padding:13px!important}
 }
 </style>
+
+<style id="campusrent-mobile-two-column-cards">
+/* Keep card/list collections in the same compact two-column rhythm as Browse on phones. */
+@media (max-width:700px) {
+  #viewStays .stay-category-grid,
+  #viewStays .stay-grid,
+  #viewQuickPrint .quick-print-grid,
+  #viewAssignments .assignment-grid,
+  #viewHelp .help-grid,
+  #viewSpace #spaceBody .list {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+    width:100%!important;
+  }
+  #viewStays .stay-category,
+  #viewStays .stay-card,
+  #viewQuickPrint .quick-print-card,
+  #viewAssignments .assignment-card,
+  #viewHelp .help-grid article,
+  #viewSpace #spaceBody .ri {
+    min-width:0!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #viewStays .stay-category { min-height:125px!important;padding:13px!important; }
+  #viewStays .stay-category strong { font-size:19px!important;overflow-wrap:anywhere; }
+  #viewStays .stay-cover { height:auto!important;aspect-ratio:1.2/1!important; }
+  #viewStays .stay-card-body,
+  #viewQuickPrint .quick-print-card,
+  #viewAssignments .assignment-card,
+  #viewHelp .help-grid article { padding:11px!important; }
+  #viewStays .stay-card h2,
+  #viewQuickPrint .quick-print-card h3,
+  #viewAssignments .assignment-card h2 { font-size:14px!important;overflow-wrap:anywhere; }
+  #viewStays .stay-meta,
+  #viewQuickPrint .quick-print-card .qp-card-foot,
+  #viewAssignments .assignment-description { font-size:11px!important;overflow-wrap:anywhere; }
+  #viewQuickPrint .qp-rates { grid-template-columns:1fr!important;gap:5px!important; }
+  #viewQuickPrint .qp-rate { padding:8px!important; }
+  #viewQuickPrint .qp-rate strong { font-size:17px!important; }
+  #viewQuickPrint .qp-actions,
+  #viewStays .stay-actions,
+  #viewAssignments .assignment-actions { flex-wrap:wrap!important; }
+  #viewQuickPrint .qp-actions .btn,
+  #viewStays .stay-actions .btn,
+  #viewAssignments .assignment-actions .btn { min-width:0!important;flex:1 1 100%!important; }
+  #viewAssignments .assignment-sample-image { height:auto!important;aspect-ratio:1.15/1!important; }
+  #viewSpace #spaceBody .ri {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    gap:8px!important;padding:10px!important;
+  }
+  #viewSpace #spaceBody .ri .th { width:100%!important;height:auto!important;aspect-ratio:1.2/1!important; }
+  #viewSpace #spaceBody .ri .acts { width:100%!important;display:flex!important;flex-wrap:wrap!important; }
+  #viewSpace #spaceBody .ri .acts .btn { flex:1 1 100%!important;min-width:0!important; }
+}
+@media (max-width:380px) {
+  #viewStays .stay-category-grid,
+  #viewStays .stay-grid,
+  #viewQuickPrint .quick-print-grid,
+  #viewAssignments .assignment-grid,
+  #viewHelp .help-grid,
+  #viewSpace #spaceBody .list { grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important; }
+}
+</style>
+
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
