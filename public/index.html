@@ -3081,6 +3081,12 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
    <p class="stay-footnote">Listings are reviewed by the CampusRent admin team before they appear. Confirm facilities and house rules with the owner before visiting.</p>
   </div>
  </section>
+ <section id="viewStayDetail" class="space stay-detail-page" hidden>
+  <div class="wrap stay-detail-wrap">
+   <button class="btn stay-outline stay-detail-back" type="button" data-action="back-stay-list">← Back to stays</button>
+   <div id="stayDetailContent"></div>
+  </div>
+ </section>
 <section id="viewQuickPrint" class="space quick-print-page" hidden>
  <div class="wrap quick-print-centre">
   <section class="quick-print-hero">
@@ -3855,13 +3861,42 @@ $("#assignmentForm").addEventListener("submit",async function(event){event.preve
 
 
 /* Hostel, PG and flat listings */
-var stayData=[],stayFilter='ALL',stayGenderFilter='ALL',stayFiles=[];
+var stayData=[],stayFilter='ALL',stayGenderFilter='ALL',stayFiles=[],currentStayDetailId=null,stayPhotoIndex=0;
 async function loadStays(){
   var box=$('#stayListings');if(!box)return;
   if(!me()){box.innerHTML='<div class="stay-empty">Log in to explore places listed by students of your college.</div>';return}
   box.innerHTML='<div class="stay-empty">Loading accommodation...</div>';
-  try{var data=await api('/stays');stayData=data.stays||[];renderStays()}
+  try{var data=await api('/stays');stayData=data.stays||[];renderStays();if(location.hash.indexOf('#stay-detail/')===0)renderStayDetail()}
   catch(error){box.innerHTML='<div class="stay-empty">Could not load places. <button class="btn btn-sm" data-action="retry-stays">Try again</button></div>'}
+}
+function renderStayDetail(){
+ var box=$('#stayDetailContent'),s=stayData.find(function(x){return x.id===currentStayDetailId});
+ if(!box)return;
+ if(!s){box.innerHTML='<div class="stay-empty">This listing could not be found. <button class="btn" data-action="back-stay-list">Back to stays</button></div>';return}
+ var photos=(s.photos||[]).filter(Boolean),photo=photos[stayPhotoIndex]||'';
+ var type=s.type==='HOSTEL'?'Hostel':s.type==='PG'?'PG':'Flat';
+ var gender=s.gender==='BOYS'?'Boys':s.gender==='GIRLS'?'Girls':s.gender==='COED'?'Co-ed':'Not specified';
+ var facilities=String(s.facilities||'').split(/[,\n]/).map(function(x){return x.trim()}).filter(Boolean);
+ var mapUrl=s.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.address));
+ var phone=String(s.contactPhone||'').replace(/\D/g,'');
+ if(phone.length===10)phone='91'+phone;else if(phone.length===11&&phone.charAt(0)==='0')phone='91'+phone.slice(1);
+ var mine=me()&&s.ownerId===me().id,isFull=Number(s.vacantRooms||0)<=0;
+ var gallery=photos.length?'<div class="stay-detail-slider"><img src="'+esc(photo)+'" alt="'+esc(s.title)+' photo '+(stayPhotoIndex+1)+'"><span class="stay-photo-count">'+(stayPhotoIndex+1)+' / '+photos.length+'</span>'+(photos.length>1?'<button class="stay-slider-arrow prev" type="button" data-action="stay-photo-prev" aria-label="Previous photo">‹</button><button class="stay-slider-arrow next" type="button" data-action="stay-photo-next" aria-label="Next photo">›</button>':'')+'</div>':'<div class="stay-detail-no-photo">⌂<span>No photos added yet</span></div>';
+ var thumbs=photos.length>1?'<div class="stay-detail-thumbs">'+photos.map(function(url,i){return '<button type="button" class="stay-detail-thumb '+(i===stayPhotoIndex?'active':'')+'" data-action="stay-photo-select" data-index="'+i+'"><img src="'+esc(url)+'" alt="Photo '+(i+1)+'"></button>'}).join('')+'</div>':'';
+ var tags=facilities.length?'<div class="stay-detail-facilities">'+facilities.map(function(x){return '<span class="stay-detail-facility">'+esc(x)+'</span>'}).join('')+'</div>':'<p class="stay-meta">Owner has not added facility details yet.</p>';
+ var contact=phone?'<a class="btn btn-primary stay-contact-button" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent('Hi, I found your '+type.toLowerCase()+' on CampusRent. I would like to know more about '+s.title+'.')+'" target="_blank" rel="noopener noreferrer">Contact Hostel Owner on WhatsApp ↗</a>':'<p class="stay-meta">Contact details are not available.</p>';
+ box.innerHTML='<header class="stay-detail-heading"><div><p class="help-kicker">CAMPUSRENT · PROPERTY DETAILS</p><h1>'+esc(s.title)+'</h1><p class="stay-detail-location">⌖ '+esc(s.address)+'</p></div><span class="stay-detail-status '+(isFull?'full':'open')+'">'+(isFull?'Currently full':'Available')+'</span></header>'+
+ '<div class="stay-detail-layout"><div class="stay-detail-main">'+gallery+thumbs+
+ '<section class="stay-detail-panel"><p class="help-kicker">THE PLACE</p><h2>Stay information</h2><div class="stay-detail-facts"><div><small>Accommodation</small><strong>'+type+'</strong></div><div><small>Who can stay</small><strong>'+gender+'</strong></div><div><small>Availability</small><strong>'+(isFull?'House full':'Available')+'</strong></div><div><small>Gate timing</small><strong>'+esc(s.gateTiming||'Ask the owner')+'</strong></div></div></section>'+
+ '<section class="stay-detail-panel"><p class="help-kicker">WHAT IS INCLUDED</p><h2>Facilities</h2>'+tags+'</section>'+
+ '<section class="stay-detail-panel"><p class="help-kicker">FIND THE PROPERTY</p><h2>Location</h2><p class="stay-detail-location">'+esc(s.address)+'</p><a class="btn stay-outline" href="'+esc(mapUrl)+'" target="_blank" rel="noopener noreferrer">Open location in Google Maps ↗</a></section></div>'+
+ '<aside class="stay-detail-aside"><section class="stay-contact-card"><p class="help-kicker">DIRECT OWNER CONTACT</p><h2>Interested in this place?</h2><p>Contact the owner directly to ask about availability, facilities and visiting details.</p>'+contact+'<div class="stay-owner-info"><small>Listed by</small><strong>'+esc(s.ownerName||'Property owner')+'</strong></div></section>'+(mine?'<section class="stay-owner-tools"><button class="btn stay-outline" type="button" data-action="edit-stay" data-id="'+esc(s.id)+'">Edit listing & photos</button></section>':'')+'</aside></div>';
+}
+function openStayDetail(id){
+ currentStayDetailId=id;stayPhotoIndex=0;
+ var next='#stay-detail/'+encodeURIComponent(id),url=location.pathname+location.search+next;
+ if(location.hash==='#stays')history.pushState({campusRentView:next},'',url);else history.replaceState({campusRentView:next},'',url);
+ route();if(stayData.length)renderStayDetail();
 }
 function renderStays(){
   var box=$('#stayListings');if(!box)return;
@@ -3984,15 +4019,15 @@ function renderAdminQuickPrint(){
  }).join('');
 }
 
-function showView(space, messages, help, assignments, stays, quickPrint) {
+function showView(space, messages, help, assignments, stays, quickPrint, stayDetail) {
   messages=!!messages; help=!!help; assignments=!!assignments;
   var previousView=document.querySelector('#viewStays:not([hidden]),#viewMsgs:not([hidden]),#viewSpace:not([hidden]),#viewHelp:not([hidden]),#viewAssignments:not([hidden]),#viewQuickPrint:not([hidden]),#viewBrowse:not([hidden])');
-  var nextView=quickPrint?$('#viewQuickPrint'):stays?$('#viewStays'):space?$('#viewSpace'):messages?$('#viewMsgs'):help?$('#viewHelp'):assignments?$('#viewAssignments'):$('#viewBrowse');
+  var nextView=stayDetail?$('#viewStayDetail'):quickPrint?$('#viewQuickPrint'):stays?$('#viewStays'):space?$('#viewSpace'):messages?$('#viewMsgs'):help?$('#viewHelp'):assignments?$('#viewAssignments'):$('#viewBrowse');
   var previousName=previousView&&previousView.id||'viewBrowse',nextName=nextView&&nextView.id||'viewBrowse';
   var viewOrder={viewBrowse:0,viewStays:1,viewMsgs:2,viewSpace:3,viewHelp:4,viewAssignments:5,viewQuickPrint:6};
   var slideClass=viewOrder[nextName]>=viewOrder[previousName]?'view-slide-in-right':'view-slide-in-left';
   if(!messages){stopChatAutoRefresh();setMobileChatFullscreen(false);}
-  $('#viewBrowse').hidden=space||messages||help||assignments||stays||quickPrint; $('#viewSpace').hidden=!space; $('#viewMsgs').hidden=!messages; $('#viewHelp').hidden=!help; $('#viewAssignments').hidden=!assignments; $('#viewStays').hidden=!stays; $('#viewQuickPrint').hidden=!quickPrint;
+  $('#viewBrowse').hidden=space||messages||help||assignments||stays||quickPrint||stayDetail; $('#viewStayDetail').hidden=!stayDetail; $('#viewSpace').hidden=!space; $('#viewMsgs').hidden=!messages; $('#viewHelp').hidden=!help; $('#viewAssignments').hidden=!assignments; $('#viewStays').hidden=!stays; $('#viewQuickPrint').hidden=!quickPrint;
   if(previousName!==nextName&&nextView){nextView.classList.remove('view-slide-in-left','view-slide-in-right');void nextView.offsetWidth;nextView.classList.add(slideClass);nextView.addEventListener('animationend',function(){nextView.classList.remove('view-slide-in-left','view-slide-in-right')},{once:true});}
   if(messages)markNavNotificationsSeen('messages'); if(space)markNavNotificationsSeen('space');
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
@@ -4000,7 +4035,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   else {ui.adminNav=false;$('#navAdmin').hidden=true;}
   if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){loadConversations().catch(function(error){toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
-  else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
+  else if(stays||stayDetail){$('#navStays').setAttribute('aria-current','page');if(stays)loadStays();else if(me()){if(!stayData.length)loadStays();else renderStayDetail();}}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
   else{$('#navBrowse').setAttribute('aria-current','page');ui.adminNav=false;$('#navAdmin').hidden=true;renderBrowse();}
   window.scrollTo(0,0);
@@ -4078,6 +4113,8 @@ function syncMobileBottomNav(){
 }
 function route() {
   syncMobileBottomNav();
+  var stayDetail = location.hash.indexOf('#stay-detail/')===0;
+  if(stayDetail)currentStayDetailId=decodeURIComponent(location.hash.slice('#stay-detail/'.length));
   var space = location.hash === '#my-space';
   var messages = location.hash === '#messages';
   var help = location.hash === '#help';
@@ -4092,7 +4129,7 @@ function route() {
     return;
   }
 
-  showView(space, messages, help, assignments, stays, quickPrint);
+  showView(space, messages, help, assignments, stays, quickPrint, stayDetail);
 }
 
 function openAuth(mode,hint){
@@ -4321,7 +4358,11 @@ document.addEventListener('click', async function(e) {
       if(!confirm('Remove your accommodation listing?'))break;
       try{await api('/stays/'+encodeURIComponent(id),{method:'DELETE'});await loadStays();toast('Your listing has been removed.')}catch(error){toast(error.message)}
       break;
-    case 'stay-details': { var stay=stayData.find(function(x){return x.id===id}); if(stay){var mapUrl=stay.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stay.address));var gallery=stay.photos&&stay.photos.length?'<div class="stay-detail-gallery">'+stay.photos.map(function(p){return '<img class="stay-detail-photo" src="'+esc(p)+'" alt="'+esc(stay.title)+'">'}).join('')+'</div>':'<div class="stay-empty">No photos uploaded yet.</div>';var facilities=String(stay.facilities||'').split(/[,\\n]/).map(function(x){return x.trim()}).filter(Boolean);var tags=facilities.length?'<div class="stay-facility-tags">'+facilities.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'<p class="stay-meta">Facilities not added.</p>';var genderLabel=stay.gender==='BOYS'?'Boys Hostel / Stay':stay.gender==='GIRLS'?'Girls Hostel / Stay':stay.gender==='COED'?'Co-ed Stay':'Stay type not specified';var body='<div class="dlg-head"><h2 class="stay-detail-title">'+esc(stay.title)+'</h2><button type="button" class="x" data-action="close">&times;</button></div>'+gallery+'<p class="stay-type">'+esc(stay.type)+'</p><p class="stay-gender-label">'+genderLabel+'</p><p class="stay-meta">⌖ '+esc(stay.address)+'</p><div class="stay-owner"><strong>Owner: '+esc(stay.ownerName||'Not provided')+'</strong></div><h3 style="margin-top:18px;font-size:15px">Facilities</h3>'+tags+(stay.gateTiming?'<p class="stay-gate-note">◷ '+esc(stay.gateTiming)+'</p>':'')+'<div class="stay-actions"><a class="btn btn-primary" href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">Open location in Maps</a>'+(stay.contactPhone?'<a class="btn stay-outline" href="https://wa.me/91'+String(stay.contactPhone).replace(/\D/g,'').slice(-10)+'" target="_blank" rel="noopener noreferrer">WhatsApp owner</a>':'')+'</div>';$('#itemBody').innerHTML=body;$('#dlgItem').showModal();}} break;
+    case 'stay-details': openStayDetail(id); break;
+    case 'stay-photo-prev': stayPhotoIndex=Math.max(0,stayPhotoIndex-1);renderStayDetail();break;
+    case 'stay-photo-next': {var activeStay=stayData.find(function(x){return x.id===currentStayDetailId});stayPhotoIndex=activeStay&&activeStay.photos&&activeStay.photos.length?(stayPhotoIndex+1)%activeStay.photos.length:0;renderStayDetail();break;}
+    case 'stay-photo-select': stayPhotoIndex=Number(el.getAttribute('data-index'))||0;renderStayDetail();break;
+    case 'back-stay-list': goToView('stays');break;
     case 'retry-active-chat': if(activeDirectChatId)openDirectChat(activeDirectChatId); break;
     case 'open-login':
       openAuth('login');
@@ -5357,3 +5398,37 @@ input::placeholder,textarea::placeholder{color:#898779}
  #viewStays .stay-market-card .m{font-size:9px}
 }
 </style>
+<style id="stay-detail-page-styles">
+.stay-detail-page{min-height:70vh;padding:28px 0 60px;background:radial-gradient(ellipse at 80% 0,rgba(255,214,10,.045),transparent 38%)}
+.stay-detail-wrap{max-width:1120px}.stay-detail-back{margin-bottom:22px}
+.stay-detail-heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}
+.stay-detail-heading h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin:7px 0}
+.stay-detail-location{color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.stay-detail-status{white-space:nowrap;border-radius:30px;padding:8px 12px;font-size:12px;font-weight:800}
+.stay-detail-status.open{background:rgba(132,190,104,.13);color:#a8d78d}.stay-detail-status.full{background:rgba(220,90,75,.13);color:#ef9a8e}
+.stay-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.stay-detail-main{min-width:0}.stay-detail-slider{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#17181e;aspect-ratio:16/9}
+.stay-detail-slider>img{width:100%;height:100%;object-fit:cover;display:block}
+.stay-photo-count{position:absolute;right:12px;bottom:12px;padding:6px 9px;border-radius:20px;background:#090a0dcc;color:#fff;font:12px var(--font-mono)}
+.stay-slider-arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border:1px solid #ffffff55;border-radius:50%;background:#090a0dbb;color:#fff;font-size:27px;cursor:pointer}
+.stay-slider-arrow.prev{left:12px}.stay-slider-arrow.next{right:12px}
+.stay-detail-no-photo{display:grid;place-items:center;gap:8px;aspect-ratio:16/9;border:1px dashed var(--line);border-radius:14px;background:#17181e;color:var(--yellow);font-size:40px}
+.stay-detail-no-photo span{font-size:13px;color:var(--muted)}
+.stay-detail-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+.stay-detail-thumb{flex:0 0 66px;width:66px;height:58px;padding:0;border:2px solid var(--line);border-radius:7px;overflow:hidden;background:#17181e}
+.stay-detail-thumb.active{border-color:var(--yellow)}.stay-detail-thumb img{width:100%;height:100%;object-fit:cover}
+.stay-detail-panel{margin-top:16px;padding:19px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.stay-detail-panel h2,.stay-contact-card h2{font-size:20px;margin:5px 0 14px}
+.stay-detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stay-detail-facts>div{padding:12px;border-radius:8px;background:var(--lcd-bg);min-width:0}
+.stay-detail-facts small,.stay-owner-info small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.stay-detail-facts strong{display:block;overflow-wrap:anywhere;font-size:14px}
+.stay-detail-facilities{display:flex;gap:8px;flex-wrap:wrap}.stay-detail-facility{padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:var(--lcd-bg);font-size:12px}
+.stay-detail-aside{position:sticky;top:18px}.stay-contact-card,.stay-owner-tools{padding:19px;border:1px solid rgba(255,214,10,.22);border-radius:12px;background:linear-gradient(150deg,#202117,#151610)}
+.stay-contact-card>p:not(.help-kicker){color:var(--muted);line-height:1.6;font-size:13px}
+.stay-contact-button{display:flex;justify-content:center;width:100%;text-align:center;margin:16px 0;white-space:normal}
+.stay-owner-info{border-top:1px solid var(--line);padding-top:13px;margin-top:10px}.stay-owner-info strong{font-size:14px}
+.stay-owner-tools{margin-top:12px;display:grid;gap:8px}.stay-owner-tools .btn{width:100%}
+@media(max-width:760px){.stay-detail-page{padding-top:16px}.stay-detail-layout{grid-template-columns:minmax(0,1fr);gap:13px}.stay-detail-aside{position:static;grid-row:1}.stay-contact-card{padding:15px}.stay-detail-heading{align-items:start;flex-direction:column;gap:8px}.stay-detail-slider{aspect-ratio:4/3}.stay-detail-panel{padding:15px}.stay-detail-facts{gap:8px}.stay-detail-facts>div{padding:10px}}
+</style>
+
