@@ -3830,13 +3830,13 @@ function renderAssignmentPosts(){
       }
     }
     var description=p.description&&p.description!=='Available for writing help.'?'<p class="assignment-description">'+esc(p.description)+'</p>':'<p class="assignment-description">Available to discuss your assignment or lab file. Connect to know more.</p>';
-    return '<article class="assignment-card"><div class="assignment-card-top"><span class="assignment-tag">✎ '+esc(p.title||'Assignment')+'</span><span class="assignment-format">WRITING SAMPLE</span></div>'+description+sample+'<div class="assignment-byline">By <strong>'+esc(p.userName)+'</strong>'+(p.college?' · '+esc(p.college):'')+'</div><div class="assignment-actions">'+(own?'<button class="btn" type="button" data-assignment-delete="'+esc(p.id)+'">Remove my post</button>':'')+'</div></article>';
+    return '<article class="assignment-card"><div class="assignment-card-top"><span class="assignment-tag">✎ '+esc(p.title||'Assignment')+'</span><span class="assignment-format">WRITING SAMPLE</span></div>'+description+sample+'<div class="assignment-byline"><span class="assignment-writer-avatar">'+esc(String(p.userName||'S').trim().charAt(0).toUpperCase())+'</span><span class="assignment-writer-copy"><strong>'+esc(p.userName)+'</strong><small>'+esc(p.college||'Campus student')+'</small></span></div><div class="assignment-actions">'+(own?'<button class="btn" type="button" data-assignment-delete="'+esc(p.id)+'">Remove my post</button>':'<button class="btn btn-primary assignment-contact-btn" type="button" data-assignment-contact="'+esc(p.userId)+'" data-assignment-title="'+esc(p.title||'Assignment')+'">Say Hello <span aria-hidden="true">→</span></button>')+'</div></article>';
   }).join("");
 }
 $("#assignmentCreateBtn").addEventListener("click",function(){if(!me()){ui.pending=null;openAuth("login","Log in to create an assignment post.");return;}$("#assignmentForm").reset();$("#assignmentError").textContent="";$("#assignmentPosterName").value=me().name||"";$("#assignmentSample").required=true;$("#dlgAssignment").showModal()});
 
 
-document.addEventListener("click",async function(event){var contact=event.target.closest("[data-assignment-contact]");if(contact){var userId=contact.getAttribute("data-assignment-contact");try{if(!me()){openAuth("login","Log in to chat with this student.");return;}await loadConversations();var chat=directChats.find(function(c){return c.starterId===userId||c.receiverId===userId;});if(chat){goToView("#messages");await openDirectChat(chat.id);return;}var pending=directRequests.find(function(r){return r.senderId===me().id&&r.receiverId===userId&&r.status==="pending";});if(!pending){await api("/messages/requests",{method:"POST",body:JSON.stringify({userId:userId})});}goToView("#messages");await loadConversations();toast("Chat request sent. Chat opens after approval.");}catch(error){toast(error.message)}return;}var del=event.target.closest("[data-assignment-delete]");if(del&&confirm("Delete this assignment post?")){try{await api("/assignments/"+encodeURIComponent(del.getAttribute("data-assignment-delete")),{method:"DELETE"});await loadAssignmentPosts();toast("Assignment post deleted.")}catch(error){toast(error.message)}}});
+document.addEventListener("click",async function(event){var contact=event.target.closest("[data-assignment-contact]");if(contact){var userId=contact.getAttribute("data-assignment-contact");try{if(!me()){openAuth("login","Log in to say hello to this student.");return;}if(userId===me().id)return;await loadConversations();var chat=directChats.find(function(c){return (c.starterId===me().id&&c.receiverId===userId)||(c.receiverId===me().id&&c.starterId===userId);});if(!chat){var started=await api("/messages/direct/start",{method:"POST",body:JSON.stringify({userId:userId})});chat=started.chat;}goToView("#messages");await loadConversations();await openDirectChat(chat.id);var input=$("#chatInput");if(input&&!input.value.trim()){input.value="Hi, I saw your "+(contact.getAttribute("data-assignment-title")||"assignment")+" post. Can we discuss it?";input.focus();}}catch(error){toast(error.message)}return;}var del=event.target.closest("[data-assignment-delete]");if(del&&confirm("Delete this assignment post?")){try{await api("/assignments/"+encodeURIComponent(del.getAttribute("data-assignment-delete")),{method:"DELETE"});await loadAssignmentPosts();toast("Assignment post deleted.")}catch(error){toast(error.message)}}});
 $("#assignmentForm").addEventListener("submit",async function(event){event.preventDefault();$("#assignmentError").textContent="";var button=$("#assignmentSubmit");button.disabled=true;button.textContent="Publishing...";try{var form=new FormData();var category="Assignment";form.append("category",category);form.append("description",$("#assignmentDescription").value.trim());var file=$("#assignmentSample").files[0];if(!file)throw new Error("Please upload a photo or PDF of your writing.");if(file.size>5*1024*1024)throw new Error("Sample must be 5 MB or smaller.");form.append("sample",file);await api("/assignments",{method:"POST",body:form});$("#dlgAssignment").close();await loadAssignmentPosts();toast("Your assignment post has been published.")}catch(error){$("#assignmentError").textContent=error.message}finally{button.disabled=false;button.textContent="Publish post"}});
 
 
@@ -5225,3 +5225,21 @@ input::placeholder,textarea::placeholder{color:#898779}
  document.addEventListener('click',function(){requestAnimationFrame(sync)},true);sync();
 })();
 </script>
+
+<style id="campusrent-assignment-contact-refresh">
+.assignment-card{display:flex;flex-direction:column;min-height:100%;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.assignment-card:hover{transform:translateY(-3px);border-color:rgba(255,214,10,.34);box-shadow:0 18px 38px #0005}
+.assignment-card .assignment-description{flex:0 0 auto}
+.assignment-card .assignment-sample{margin-top:auto;padding-top:2px}
+.assignment-card .assignment-byline{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:13px}
+.assignment-writer-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:50%;background:rgba(255,214,10,.12);border:1px solid rgba(255,214,10,.28);color:var(--yellow);font-weight:800;font-size:15px}
+.assignment-writer-copy{display:grid;gap:3px;min-width:0}
+.assignment-writer-copy strong{color:#f5f5f6;font-size:13px}
+.assignment-writer-copy small{color:#9b9ca5;font-size:11px;overflow-wrap:anywhere}
+.assignment-actions{margin-top:13px}
+.assignment-actions .assignment-contact-btn{width:100%;min-height:43px;justify-content:center;gap:10px;border-radius:9px;font-weight:800}
+.assignment-contact-btn span{font-size:18px;transition:transform .18s ease}
+.assignment-contact-btn:hover span{transform:translateX(4px)}
+@media(max-width:700px){.assignment-card{padding:15px;border-radius:12px}.assignment-card:hover{transform:none}.assignment-sample-image{height:190px}.assignment-actions .assignment-contact-btn{min-height:45px}}
+@media(prefers-reduced-motion:reduce){.assignment-card,.assignment-contact-btn span{transition:none}}
+</style>
