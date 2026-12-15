@@ -1631,11 +1631,14 @@ footer{border-color:var(--line)!important;color:var(--muted)!important}
 .campus-college-status a{color:#ffd60a}
 </style>
 </head><body>
-<div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
+<div id="appLoader" role="status" aria-live="polite" aria-label="Starting CampusRent">
   <div class="loader-card">
-    <div class="loader-brand">Campus<span>Rent</span></div>
-    <div class="loader-spinner" aria-hidden="true"></div>
-    <p class="loader-copy">Please wait...</p>
+    <div class="loader-mark" aria-hidden="true"><span>C</span><i></i></div>
+    <p class="loader-kicker">YOUR CAMPUS. YOUR COMMUNITY.</p>
+    <div class="loader-brand">Campus<span>Rent</span><b>.</b></div>
+    <p class="loader-copy">Starting CampusRent</p>
+    <div class="loader-track" aria-hidden="true"><span></span></div>
+    <p class="loader-foot">Getting everything ready for you</p>
   </div>
 </div>
 <div id="networkStatus" class="network-status" role="status" aria-live="polite" aria-atomic="true">
@@ -1799,16 +1802,23 @@ footer .wrap{display:grid;gap:6px}
 @media(max-width:700px){.ri{grid-template-columns:48px minmax(0,1fr)}.ri .th{width:48px;height:48px}.ri .acts{grid-column:1/-1;justify-content:flex-start}}
 
 /* dialogs */
-/* CampusRent branded startup loader */
-#appLoader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(255,214,10,.09),transparent 42%),var(--bg);opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+/* CampusRent startup screen */
+#appLoader{position:fixed!important;inset:0!important;z-index:100000!important;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,rgba(255,214,10,.13),transparent 35%),linear-gradient(145deg,#171812 0%,#0d0e0b 58%,#15150f 100%);opacity:1;visibility:visible;transition:opacity .3s ease,visibility .3s ease}
 #appLoader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-.loader-card{width:min(340px,100%);display:grid;justify-items:center;gap:17px;padding:28px 22px;background:transparent}
-.loader-brand{font:800 25px/1 var(--font-display);letter-spacing:-.03em;color:var(--fg)}
-.loader-brand span{color:var(--yellow)}
-.loader-spinner{width:34px;height:34px;border:3px solid var(--surface-2);border-top-color:var(--yellow);border-right-color:var(--yellow);border-radius:50%;animation:loaderSpin .85s linear infinite}
-.loader-copy{margin:0;color:var(--muted);font-size:13px;text-align:center}
-@keyframes loaderSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#appLoader,.loader-spinner{animation:none;transition:none}}
+.loader-card{width:min(390px,100%);display:grid;justify-items:center;gap:0;padding:34px 26px;background:rgba(22,23,17,.58);border:1px solid rgba(255,214,10,.18);border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.35);text-align:center}
+.loader-mark{width:58px;height:58px;display:grid;place-items:center;position:relative;margin-bottom:25px;border:1px solid rgba(255,214,10,.5);border-radius:16px;background:linear-gradient(145deg,#282719,#171810);color:#ffd60a;font:800 30px/1 var(--font-display);box-shadow:0 0 36px rgba(255,214,10,.12)}
+.loader-mark i{position:absolute;width:9px;height:9px;right:-4px;top:-4px;border-radius:50%;background:#ffd60a;box-shadow:0 0 14px #ffd60a}
+.loader-kicker{margin:0 0 10px;color:#9c9b8e;font:600 10px/1.4 var(--font-mono);letter-spacing:.17em}
+.loader-brand{font:800 clamp(32px,8vw,42px)/1 var(--font-display);letter-spacing:-.065em;color:#f4f1e7}
+.loader-brand span{color:#ffd60a}
+.loader-brand b{color:#ffd60a}
+.loader-copy{margin:27px 0 13px;color:#f4f1e7;font:600 13px/1.4 var(--font-display);letter-spacing:.02em}
+.loader-track{width:min(210px,80%);height:3px;overflow:hidden;border-radius:9px;background:#37372c}
+.loader-track span{display:block;width:42%;height:100%;border-radius:9px;background:#ffd60a;box-shadow:0 0 12px rgba(255,214,10,.7);animation:loaderTravel 1.35s ease-in-out infinite}
+.loader-foot{margin:12px 0 0;color:#858477;font:500 10px/1.5 var(--font-mono);letter-spacing:.025em}
+@keyframes loaderTravel{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
+@media(prefers-reduced-motion:reduce){#appLoader,.loader-track span{animation:none;transition:none}}
+@media(max-width:480px){.loader-card{padding:30px 18px;border-radius:15px}}
 
 .who{border:0;background:transparent;color:inherit;padding:0;cursor:pointer}
 .who:hover .nm{color:var(--yellow)}
