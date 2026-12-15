@@ -21,7 +21,8 @@ const input = z.object({
   facilities: z.string().trim().max(600).optional().default(''),
   gateTiming: z.string().trim().max(80).optional().default(''),
   mapLink: z.string().trim().max(500).optional().default(''),
-  contactPhone: z.string().trim().max(18).optional().default('')
+  contactPhone: z.string().trim().max(18).optional().default(''),
+  gender: z.enum(['BOYS', 'GIRLS', 'COED'])
 });
 
 router.get('/', requireAuth, async (req, res, next) => {
@@ -47,10 +48,10 @@ router.post('/', requireAuth, upload.array('photos', 5), async (req, res, next) 
     if (parsed.data.mapLink && !/^https:\/\/(?:maps\.app\.goo\.gl|(?:www\.)?google\.com\/maps|maps\.google\.com)\//i.test(parsed.data.mapLink)) return res.status(400).json({ error: 'Enter a valid Google Maps share link.' });
     const photos = await Promise.all((req.files || []).map(uploadPhoto));
     const stay = await prisma.accommodation.create({
-      data: { type: parsed.data.type, title: parsed.data.title, address: parsed.data.address, distanceKm: 0, price: 0, priceUnit: 'ROOM', totalRooms: 1, vacantRooms: 1, totalBeds: 0, vacantBeds: 0, contactPhone: '', description: JSON.stringify({ ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming, mapLink: parsed.data.mapLink }), contactPhone, photos, college: req.user.college, ownerId: req.user.id, status: 'pending' },
+      data: { type: parsed.data.type, title: parsed.data.title, address: parsed.data.address, distanceKm: 0, price: 0, priceUnit: 'ROOM', totalRooms: 1, vacantRooms: 1, totalBeds: 0, vacantBeds: 0, contactPhone: '', description: JSON.stringify({ ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming, mapLink: parsed.data.mapLink, gender: parsed.data.gender }), contactPhone, photos, college: req.user.college, ownerId: req.user.id, status: 'pending' },
       include: { owner: { select: { id: true, name: true } } }
     });
-    res.status(201).json({ stay: { ...formatStay(stay), ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming } });
+    res.status(201).json({ stay: { ...formatStay(stay), ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming, gender: parsed.data.gender } });
   } catch (error) { next(error); }
 });
 
@@ -74,7 +75,7 @@ router.patch('/:id', requireAuth, upload.array('photos', 5), async (req, res, ne
       data: {
         type: parsed.data.type, title: parsed.data.title, address: parsed.data.address,
         contactPhone, photos,
-        description: JSON.stringify({ ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming, mapLink: parsed.data.mapLink })
+        description: JSON.stringify({ ownerName: parsed.data.ownerName, facilities: parsed.data.facilities, gateTiming: parsed.data.gateTiming, mapLink: parsed.data.mapLink, gender: parsed.data.gender })
       },
       include: { owner: { select: { id: true, name: true } } }
     });
@@ -126,7 +127,7 @@ function formatStay(s) {
     price: s.price, priceUnit: s.priceUnit, totalRooms: s.totalRooms, vacantRooms: s.vacantRooms,
     totalBeds: s.totalBeds, vacantBeds: s.vacantBeds, description: s.description,
     contactPhone: s.contactPhone, photos: s.photos || [], college: s.college, status: s.status,
-    facilities: extra.facilities || '', gateTiming: extra.gateTiming || '', mapLink: extra.mapLink || '', contactPhone: s.contactPhone || '', ownerId: s.ownerId, ownerName: extra.ownerName || s.owner && s.owner.name || '', createdAt: s.createdAt
+    facilities: extra.facilities || '', gateTiming: extra.gateTiming || '', mapLink: extra.mapLink || '', gender: extra.gender || '', contactPhone: s.contactPhone || '', ownerId: s.ownerId, ownerName: extra.ownerName || s.owner && s.owner.name || '', createdAt: s.createdAt
   };
 }
 module.exports = router;
