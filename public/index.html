@@ -3883,6 +3883,26 @@ function displayStayFacilities(raw){
  if(values&&Array.isArray(values.legacy))return values.legacy.map(function(x){return '<span class="stay-detail-facility">'+esc(x)+'</span>'}).join('');
  return Object.keys(values||{}).filter(function(k){return values[k]==='Yes'||values[k]==='No'}).map(function(k){return '<span class="stay-detail-facility '+(values[k]==='Yes'?'available':'unavailable')+'"><b>'+(values[k]==='Yes'?'✓':'×')+'</b> '+esc(k)+': '+(values[k]==='Yes'?'Available':'Not available')+'</span>'}).join('');
 }
+function renderStayInlineFacilityEditor(stay){
+ var values={};try{values=typeof stay.facilities==='string'?JSON.parse(stay.facilities):stay.facilities||{}}catch(_){values={}}
+ var fields=stayFacilityNames.map(function(name,i){return '<label class="stay-inline-field"><span>'+esc(name)+'</span><select id="stayInlineFacility'+i+'"><option value="">Not set</option><option value="Yes" '+(values[name]==='Yes'?'selected':'')+'>Yes — Available</option><option value="No" '+(values[name]==='No'?'selected':'')+'>No — Not available</option></select></label>'}).join('');
+ return '<div id="stayInlineFacilityEditor" class="stay-inline-editor" hidden><div class="stay-inline-fields">'+fields+'</div><label class="stay-inline-field stay-inline-gate"><span>Gate timing</span><select id="stayInlineGate"><option value="">Ask the owner</option>'+['10 PM','11 PM','12 AM','1 AM','24 hours open','No time restriction','Other / ask owner'].map(function(v){return '<option value="'+esc(v)+'" '+(stay.gateTiming===v?'selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></label><p id="stayInlineFacilityError" class="err" role="alert"></p><div class="stay-inline-actions"><button class="btn btn-primary btn-sm" type="button" data-action="save-inline-facilities">Save changes</button><button class="btn btn-sm stay-outline" type="button" data-action="cancel-inline-facilities">Cancel</button></div></div>';
+}
+async function saveStayInlineFacilities(){
+ var stay=stayData.find(function(x){return x.id===currentStayDetailId});if(!stay||!me()||stay.ownerId!==me().id)return;
+ var error=$('#stayInlineFacilityError'),save=$('[data-action="save-inline-facilities"]'),values={};
+ stayFacilityNames.forEach(function(name,i){var el=$('#stayInlineFacility'+i);if(el&&el.value)values[name]=el.value});
+ var fd=new FormData();
+ fd.append('type',stay.type);fd.append('title',stay.title);fd.append('address',stay.address);
+ fd.append('ownerName',stay.ownerName||'Property owner');fd.append('facilities',JSON.stringify(values));
+ fd.append('gateTiming',$('#stayInlineGate').value);fd.append('mapLink',stay.mapLink||'');
+ fd.append('contactPhone',stay.contactPhone||'');fd.append('gender',stay.gender||'COED');
+ fd.append('keepPhotos',JSON.stringify(stay.photos||[]));
+ save.disabled=true;save.textContent='Saving...';
+ try{var result=await api('/stays/'+encodeURIComponent(stay.id),{method:'PATCH',body:fd});var updated=result.stay||result;var index=stayData.findIndex(function(x){return x.id===stay.id});if(index>=0)stayData[index]=updated;renderStayDetail();toast('Facilities updated.')}
+ catch(e){if(error)error.textContent=e.message||'Could not save facilities.'}
+ finally{if(save&&save.isConnected){save.disabled=false;save.textContent='Save changes'}}
+}
 function renderStayDetail(){
  var box=$('#stayDetailContent'),s=stayData.find(function(x){return x.id===currentStayDetailId});
  if(!box)return;
@@ -3902,9 +3922,9 @@ function renderStayDetail(){
  box.innerHTML='<header class="stay-detail-heading"><div><p class="help-kicker">CAMPUSRENT · PROPERTY DETAILS</p><h1>'+esc(s.title)+'</h1><p class="stay-detail-location">⌖ '+esc(s.address)+'</p></div><span class="stay-detail-status '+(isFull?'full':'open')+'">'+(isFull?'Currently full':'Available')+'</span></header>'+
  '<div class="stay-detail-layout"><div class="stay-detail-main">'+gallery+thumbs+
  '<section class="stay-detail-panel"><p class="help-kicker">THE PLACE</p><h2>Stay information</h2><div class="stay-detail-facts"><div><small>Accommodation</small><strong>'+type+'</strong></div><div><small>Who can stay</small><strong>'+gender+'</strong></div><div><small>Availability</small><strong>'+(isFull?'House full':'Available')+'</strong></div><div><small>Gate timing</small><strong>'+esc(s.gateTiming||'Ask the owner')+'</strong></div></div></section>'+
- '<section class="stay-detail-panel"><p class="help-kicker">WHAT IS INCLUDED</p><h2>Facilities</h2>'+tags+'</section>'+
+ '<section class="stay-detail-panel"><div class="stay-inline-facility-head"><div><p class="help-kicker">WHAT IS INCLUDED</p><h2>Facilities</h2></div>'+(mine?'<button class="btn btn-sm stay-outline" type="button" data-action="toggle-inline-facilities">'+(document.getElementById('stayInlineFacilityEditor')?'Edit facilities':'Edit facilities')+'</button>':'')+'</div>'+tags+(mine?renderStayInlineFacilityEditor(s):'')+'</section>'+
  '<section class="stay-detail-panel"><p class="help-kicker">FIND THE PROPERTY</p><h2>Location</h2><p class="stay-detail-location">'+esc(s.address)+'</p><a class="btn stay-outline" href="'+esc(mapUrl)+'" target="_blank" rel="noopener noreferrer">Open location in Google Maps ↗</a></section></div>'+
- '<aside class="stay-detail-aside"><section class="stay-contact-card"><p class="help-kicker">DIRECT OWNER CONTACT</p><h2>Interested in this place?</h2><p>Contact the owner directly to ask about availability, facilities and visiting details.</p>'+contact+'<div class="stay-owner-info"><small>Listed by</small><strong>'+esc(s.ownerName||'Property owner')+'</strong></div></section>'+(mine?'<section class="stay-owner-tools"><button class="btn stay-outline" type="button" data-action="edit-stay" data-id="'+esc(s.id)+'">Edit listing & photos</button><button class="btn btn-primary" type="button" data-action="edit-stay-facilities" data-id="'+esc(s.id)+'">Edit facilities</button></section>':'')+'</aside></div>';
+ '<aside class="stay-detail-aside"><section class="stay-contact-card"><p class="help-kicker">DIRECT OWNER CONTACT</p><h2>Interested in this place?</h2><p>Contact the owner directly to ask about availability, facilities and visiting details.</p>'+contact+'<div class="stay-owner-info"><small>Listed by</small><strong>'+esc(s.ownerName||'Property owner')+'</strong></div></section>'+(mine?'<section class="stay-owner-tools"><button class="btn stay-outline" type="button" data-action="edit-stay" data-id="'+esc(s.id)+'">Edit listing & photos</button></section>':'')+'</aside></div>';
 }
 function openStayDetail(id){
  currentStayDetailId=id;stayPhotoIndex=0;
@@ -4369,6 +4389,9 @@ document.addEventListener('click', async function(e) {
     case 'create-stay': openStayForm(); break;
     case 'edit-stay': openStayEdit(id); break;
     case 'edit-stay-facilities': openStayEdit(id); break;
+    case 'toggle-inline-facilities': {var editor=$('#stayInlineFacilityEditor');if(editor)editor.hidden=!editor.hidden;break;}
+    case 'cancel-inline-facilities': {var editor=$('#stayInlineFacilityEditor');if(editor)editor.hidden=true;break;}
+    case 'save-inline-facilities': await saveStayInlineFacilities(); break;
     case 'delete-stay':
       if(!confirm('Remove your accommodation listing?'))break;
       try{await api('/stays/'+encodeURIComponent(id),{method:'DELETE'});await loadStays();toast('Your listing has been removed.')}catch(error){toast(error.message)}
@@ -5439,6 +5462,17 @@ input::placeholder,textarea::placeholder{color:#898779}
 .stay-detail-facts small,.stay-owner-info small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
 .stay-detail-facts strong{display:block;overflow-wrap:anywhere;font-size:14px}
 .stay-detail-facilities{display:flex;gap:8px;flex-wrap:wrap}.stay-detail-facility{padding:8px 11px;border:1px solid var(--line);border-radius:30px;background:var(--lcd-bg);font-size:12px}
+.stay-detail-facility.available{color:#8ee6a0;border-color:rgba(70,190,100,.48);background:rgba(28,112,53,.18)}
+.stay-detail-facility.unavailable{color:#ff8b82;border-color:rgba(230,75,65,.48);background:rgba(135,35,30,.18)}
+.stay-inline-facility-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.stay-inline-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stay-inline-field{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:12px;font-weight:600}
+.stay-inline-field select{font-size:14px;min-width:0}
+.stay-inline-gate{margin-top:12px}
+.stay-inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stay-inline-editor{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+@media(max-width:480px){.stay-inline-fields{grid-template-columns:minmax(0,1fr)}.stay-inline-facility-head{align-items:flex-start;flex-wrap:wrap}}
+
 .stay-detail-aside{position:sticky;top:18px}.stay-contact-card,.stay-owner-tools{padding:19px;border:1px solid rgba(255,214,10,.22);border-radius:12px;background:linear-gradient(150deg,#202117,#151610)}
 .stay-contact-card>p:not(.help-kicker){color:var(--muted);line-height:1.6;font-size:13px}
 .stay-contact-button{display:flex;justify-content:center;width:100%;text-align:center;margin:16px 0;white-space:normal}
