@@ -20,7 +20,7 @@ const credentials = z.object({
 
 const signup = credentials.extend({
   name: z.string().trim().min(2).max(80),
-  college: z.enum(['Integral University Lucknow', 'Parul University Vadodara'])
+  college: z.enum(['Integral University Lucknow', 'Parul University Vadodara', 'Lakshmi Narain College of Technology, Bhopal', 'VIT Vellore, Tamil Nadu', 'VIT-AP University, Amaravati, Andhra Pradesh'])
 });
 
 const verifySignup = signup.extend({
@@ -308,7 +308,7 @@ router.post('/me/photo', requireAuth, profileUpload.single('photo'), async (req,
 
 router.patch('/me', requireAuth, async (req, res, next) => {
   try {
-    const parsed = z.object({ name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(80, 'Name must be 80 characters or fewer.'), college: z.enum(['Integral University Lucknow', 'Parul University Vadodara']) }).safeParse(req.body);
+    const parsed = z.object({ name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(80, 'Name must be 80 characters or fewer.'), college: z.enum(['Integral University Lucknow', 'Parul University Vadodara', 'Lakshmi Narain College of Technology, Bhopal', 'VIT Vellore, Tamil Nadu', 'VIT-AP University, Amaravati, Andhra Pradesh']) }).safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
     const user = await prisma.user.update({ where: { id: req.user.id }, data: { name: parsed.data.name, college: parsed.data.college }, select: { id: true, name: true, college: true, email: true, profilePhoto: true } });
     res.json({ user });
