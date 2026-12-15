@@ -18,7 +18,7 @@ const input = z.object({
   title: z.string().trim().min(3).max(80),
   address: z.string().trim().min(3).max(180),
   ownerName: z.string().trim().min(2).max(80),
-  facilities: z.string().trim().max(600).optional().default(''),
+  facilities: z.string().trim().max(1800).optional().default(''),
   gateTiming: z.string().trim().max(80).optional().default(''),
   mapLink: z.string().trim().max(500).optional().default(''),
   contactPhone: z.string().trim().max(18).optional().default(''),
