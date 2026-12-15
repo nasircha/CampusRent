@@ -3443,7 +3443,8 @@ async function openDirectChat(id, silent) {
 }
 
 var directSearchTimer = null;
-$('#directUserSearch').addEventListener('input', function(e) {
+var directSearchInput = $('#directUserSearch');
+if (directSearchInput) directSearchInput.addEventListener('input', function(e) {
   clearTimeout(directSearchTimer);
   var value=e.target.value;
   directSearchTimer=setTimeout(function(){searchDirectUsers(value)},350);
@@ -3452,7 +3453,8 @@ $('#directUserSearch').addEventListener('input', function(e) {
 var messageSending = false;
 var lastSuccessfulMessageKey = '';
 var lastSuccessfulMessageAt = 0;
-$('#chatForm').addEventListener('submit', async function(e) {
+var messageForm = $('#chatForm');
+if (messageForm) messageForm.addEventListener('submit', async function(e) {
   e.preventDefault();
   if (messageSending || !activeDirectChatId) return;
   var input=$('#chatInput'), body=input.value.trim();
@@ -3504,13 +3506,16 @@ $('#chatForm').addEventListener('submit', async function(e) {
     sendButton.disabled=false;
   }
 });
-$('#chatInput').addEventListener('focus',function(){updateChatVisualViewport()});
-$('#chatInput').addEventListener('blur',function(){updateChatVisualViewport()});
-$('#chatInput').setAttribute('enterkeyhint','send');
-$('#chatInput').setAttribute('autocomplete','off');
-$('#chatInput').addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!e.repeat&&!messageSending)$('#chatForm').requestSubmit();}
-});
+var chatInput = $('#chatInput');
+if (chatInput) {
+  chatInput.addEventListener('focus',function(){updateChatVisualViewport()});
+  chatInput.addEventListener('blur',function(){updateChatVisualViewport()});
+  chatInput.setAttribute('enterkeyhint','send');
+  chatInput.setAttribute('autocomplete','off');
+  chatInput.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!e.repeat&&!messageSending)$('#chatForm').requestSubmit();}
+  });
+}
 
 async function refresh(){var data=await api('/bootstrap');state.user=data.user;state.items=data.items;state.rentals=data.rentals;renderHeader();renderBrowse();if(location.hash==='#my-space')renderSpace()}
 function me(){return state.user}
