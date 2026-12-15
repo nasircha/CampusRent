@@ -2857,6 +2857,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <a id="navBrowse" href="#browse">Home</a>
   <a id="navStays" href="#stays">Hostel &amp; Flats</a>
   <a id="navQuickPrint" href="#quick-print">Quick Print</a>
+  <a id="navMessages" href="#messages">Messages<span class="nav-alert-badge" id="messagesNavBadge" hidden></span></a>
   <a id="navAssignments" href="#assignments">Assignments</a>
   <a id="navAdmin" href="#my-space" data-action="open-admin" hidden>Admin</a>
 </nav>
@@ -2960,6 +2961,42 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <p class="stay-footnote">Only admin-approved print shops appear here. Prices and turnaround times are provided by shop owners; confirm before placing an order.</p>
  </div>
 </section>
+    <section id="viewMsgs" class="messages-view space" hidden>
+      <div class="wrap">
+        <header class="messages-page-heading">
+          <div><h1>Messages</h1><p>Talk directly with students on your campus.</p></div>
+        </header>
+        <div class="chat-layout" aria-label="Messages inbox">
+          <aside class="chat-sidebar">
+            <div class="inbox-topline"><div><span class="inbox-kicker">YOUR SPACE</span><h2>Inbox</h2></div><span class="inbox-live-dot" title="Your inbox"></span></div>
+            <div class="direct-search">
+              <label for="directUserSearch">FIND A STUDENT</label>
+              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Search Gmail username" autocomplete="off"></div>
+              <div id="directSearchResults" aria-live="polite"></div>
+            </div>
+            <div class="conversation-list-heading"><span>RECENT CHATS</span><small>Private conversations</small></div>
+            <div id="conversationList">
+              <div class="inbox-empty"><span class="empty-chat-icon">✉</span><strong>Your inbox is ready</strong><small>Message a student from an item, or search their Gmail username above.</small><button class="btn btn-primary" data-action="browse-from-chat">Explore items</button></div>
+            </div>
+          </aside>
+          <section class="chat-window" aria-label="Conversation">
+            <div id="chatHeader" class="chat-header">
+              <div class="chat-welcome-icon">✳</div><div><strong>Your conversations</strong><small>Choose a student to start chatting</small></div>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+              <div class="chat-welcome"><div class="chat-welcome-art"><span>✳</span><i></i><b></b></div><h2>Good conversations start here.</h2><p>Select a chat from your inbox, or find a student by their Gmail username.</p></div>
+            </div>
+            <form id="chatForm" class="chat-composer" hidden>
+              <input id="chatInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
+              <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+
+  
+
   <section id="viewSpace" class="space" hidden>
     <div class="wrap" id="spaceBody"></div>
   </section>
@@ -4808,31 +4845,31 @@ if(!navigator.onLine)showNetworkOffline();
 :root{
  --bg:#10100d!important;--surface:#181811!important;--surface-2:#222117!important;
  --line:#39372a!important;--fg:#f3f1e8!important;--muted:#aaa99d!important;
- --yellow:#e6c75a!important;--yellow-hi:#f0d77d!important;--ink:#15140f!important;
+ --yellow:#ffd60a!important;--yellow-hi:#ffe24d!important;--ink:#15140f!important;
  --lcd-bg:#12120d!important;--lcd-line:#4a432c!important;--lcd-label:#d3bd68!important;
  color-scheme:dark!important;
 }
 html,body{background:#10100d!important;color:#f3f1e8!important}
-body{background:radial-gradient(ellipse at 50% 0,rgba(230,199,90,.035),transparent 38%),#10100d!important}
+body{background:radial-gradient(ellipse at 50% 0,rgba(255,214,10,.035),transparent 38%),#10100d!important}
 main{background:transparent!important;color:#f3f1e8!important}
 header.top{background:rgba(16,16,13,.97)!important;border-bottom:1px solid #39372a!important;color:#f3f1e8!important}
 header.top .brand,header.top .nav a{color:#f3f1e8}
-header.top .nav a[aria-current="page"]{background:#e6c75a!important;color:#15140f!important}
-header.top .nav a:hover{background:rgba(230,199,90,.12)!important;color:#f0d77d!important}
+header.top .nav a[aria-current="page"]{background:#ffd60a!important;color:#15140f!important}
+header.top .nav a:hover{background:rgba(255,214,10,.12)!important;color:#ffe24d!important}
 .space,.stay-page,.quick-print-page,.assignment-page,.messages-view,.help-centre{
  background:transparent!important;color:#f3f1e8!important;
 }
 .premium-hero,.stay-hero,.quick-print-hero,.assignment-hero{
  border-color:#39372a!important;
- background:radial-gradient(ellipse at 78% 28%,rgba(230,199,90,.12),transparent 36%),linear-gradient(125deg,#1b1a14,#11110e 72%)!important;
+ background:radial-gradient(ellipse at 78% 28%,rgba(255,214,10,.12),transparent 36%),linear-gradient(125deg,#1b1a14,#11110e 72%)!important;
  color:#f3f1e8!important;
 }
-.premium-hero{background:radial-gradient(ellipse at 77% 48%,rgba(230,199,90,.12),transparent 32%),linear-gradient(110deg,#11110e,#1b1a14 58%,#10100d)!important}
+.premium-hero{background:radial-gradient(ellipse at 77% 48%,rgba(255,214,10,.12),transparent 32%),linear-gradient(110deg,#11110e,#1b1a14 58%,#10100d)!important}
 .hero-copy .sub,.stay-hero-copy>p:not(.help-kicker),.quick-print-hero p:not(.help-kicker),
 .assignment-hero-copy>p:not(.help-kicker){color:#c2beaf!important}
 .hero-eyebrow,.help-kicker,.hero-yellow,.hero-copy h2 i,.stay-hero-copy h1 span,
 .quick-print-hero h1 span,.assignment-hero h1 span,.assignment-intro-row h2 span,
-.quick-print-intro h2 span,.stay-section-head h2 span{color:#e6c75a!important}
+.quick-print-intro h2 span,.stay-section-head h2 span{color:#ffd60a!important}
 .trust-strip,.tools,.how,.home-assignment-promo,.stay-intro-row,.stay-listing-section,
 .stay-benefits,.stay-owner-cta,.quick-print-intro,#quickPrintListingSection,
 .assignment-intro-row,.help-section,.help-grid article{
@@ -4850,29 +4887,29 @@ header.top .nav a:hover{background:rgba(230,199,90,.12)!important;color:#f0d77d!
 .quick-print-intro>p,.assignment-intro-row>p{color:#aaa99d!important}
 .stay-art-window,.quick-print-printer{border-color:#49432c!important;background:linear-gradient(145deg,#242218,#171710)!important}
 .assignment-card{background:linear-gradient(145deg,#1e1d16,#171710)!important;border-color:#39372a!important}
-.assignment-tag{border-color:rgba(230,199,90,.3)!important;background:rgba(230,199,90,.09)!important;color:#e6c75a!important}
+.assignment-tag{border-color:rgba(255,214,10,.3)!important;background:rgba(255,214,10,.09)!important;color:#ffd60a!important}
 .assignment-description{color:#d8d4c7!important}
 .assignment-byline{border-color:#39372a!important}
 .assignment-byline strong{color:#f3f1e8!important}
 .assignment-pdf-preview{background:#242319!important;color:#f3f1e8!important}
-.messages-view{background:radial-gradient(ellipse at 82% 12%,rgba(230,199,90,.05),transparent 34%),#10100d!important}
+.messages-view{background:radial-gradient(ellipse at 82% 12%,rgba(255,214,10,.05),transparent 34%),#10100d!important}
 #viewMsgs .chat-sidebar,#viewMsgs .chat-window{background:#181811!important;border-color:#39372a!important}
 #viewMsgs .chat-sidebar-head,#viewMsgs .chat-header{background:#1d1c15!important;border-color:#39372a!important}
 #viewMsgs .direct-search,#viewMsgs .conversation-list-heading,#viewMsgs #conversationList{background:#15150f!important;border-color:#39372a!important}
 #viewMsgs .direct-search input,#viewMsgs .message-search-field,#viewMsgs .chat-composer input{background:#10100d!important;border-color:#49432c!important;color:#f3f1e8!important}
 #viewMsgs .chat-window,#viewMsgs .chat-messages{background-color:#10100d!important}
 #viewMsgs .chat-composer{background:#181811!important;border-color:#39372a!important}
-#viewMsgs .chat-bubble.mine{background:#e6c75a!important;border-color:#e6c75a!important;color:#15140f!important}
+#viewMsgs .chat-bubble.mine{background:#ffd60a!important;border-color:#ffd60a!important;color:#15140f!important}
 #viewMsgs .chat-bubble.other{background:#242319!important;border-color:#403c2c!important;color:#f3f1e8!important}
-.help-heading h1,.help-section h2{color:#e6c75a!important}
+.help-heading h1,.help-section h2{color:#ffd60a!important}
 .help-section p,.help-intro,.help-grid p{color:#aaa99d!important}
 input,select,textarea{color:#f3f1e8}
 input:not([type="checkbox"]):not([type="radio"]),select,textarea{
  background-color:#15150f;border-color:#39372a;color:#f3f1e8;
 }
 input::placeholder,textarea::placeholder{color:#898779}
-.btn-primary,.btn.btn-primary{background:#e6c75a!important;border-color:#e6c75a!important;color:#15140f!important}
-.btn-primary:hover,.btn.btn-primary:hover{background:#f0d77d!important;border-color:#f0d77d!important}
+.btn-primary,.btn.btn-primary{background:#ffd60a!important;border-color:#ffd60a!important;color:#15140f!important}
+.btn-primary:hover,.btn.btn-primary:hover{background:#ffe24d!important;border-color:#ffe24d!important}
 .stay-footnote,.assignment-disclaimer,.help-muted{color:#969486!important}
 @media(max-width:760px){
  body:has(#viewMsgs.inbox-screen-open)>header.top,
