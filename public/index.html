@@ -1442,6 +1442,119 @@ main>section{min-width:0}
 }
 </style>
 
+
+<style id="campusrent-home-design-system">
+/* Shared design system: every CampusRent page follows the Home page. */
+:root{
+  --bg:#111217!important;
+  --surface:#1b1c23!important;
+  --surface-2:#24252d!important;
+  --line:#343640!important;
+  --fg:#f5f5f5!important;
+  --muted:#a7a8b1!important;
+  --yellow:#ffd60a!important;
+  --yellow-hi:#ffe24d!important;
+  --ink:#141200!important;
+  --lcd-bg:#12120a!important;
+  --lcd-line:#4a4200!important;
+  --lcd-label:#c2b037!important;
+  color-scheme:dark!important;
+}
+html,body{background:var(--bg)!important;color:var(--fg)!important}
+body{font-family:var(--font-body,Archivo,system-ui,sans-serif)!important}
+main{background:transparent!important;color:var(--fg)!important}
+main>section{color:var(--fg)!important}
+.top{background:rgba(12,12,9,.97)!important;border-color:var(--line)!important}
+.top .brand-campus,.top .nav a{color:var(--fg)!important}
+.top .brand-rent{color:var(--yellow)!important}
+.top .nav a[aria-current="page"]{color:var(--yellow)!important;border-bottom-color:var(--yellow)!important;background:transparent!important}
+.top .nav a:hover{color:var(--yellow)!important;background:rgba(255,214,10,.08)!important}
+.wrap{max-width:1160px}
+.space,.stay-page,.quick-print-page,.assignment-page,.messages-view{background:transparent!important;color:var(--fg)!important}
+#viewStays.space,#viewQuickPrint.space,#viewAssignments.space,#viewHelp.space{min-height:calc(100dvh - 64px)}
+#viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,#viewAssignments>.assignment-centre,#viewHelp>.help-centre{
+ width:min(100% - 40px,1160px)!important;margin-inline:auto!important
+}
+.space,.stay-page,.quick-print-page,.assignment-page{padding-top:32px!important;padding-bottom:56px!important}
+.space h1,.stay-page h1,.quick-print-page h1,.assignment-page h1,.help-centre h1{
+ color:var(--fg)!important;font-family:var(--font-display,Archivo,system-ui,sans-serif)!important;
+ font-weight:800!important;letter-spacing:-.045em!important
+}
+.space h2,.stay-page h2,.quick-print-page h2,.assignment-page h2,.help-centre h2{
+ color:var(--fg)!important;font-weight:800!important;letter-spacing:-.025em!important
+}
+.premium-hero,.stay-hero,.quick-print-hero,.assignment-hero{
+ position:relative!important;overflow:hidden!important;
+ border:1px solid var(--line)!important;border-radius:6px!important;
+ background:radial-gradient(ellipse at 77% 42%,rgba(255,214,10,.12),transparent 34%),linear-gradient(110deg,#101116 0%,#191b23 58%,#101116 100%)!important;
+ color:var(--fg)!important;box-shadow:none!important
+}
+.stay-hero,.quick-print-hero,.assignment-hero{width:min(100% - 40px,1160px)!important;margin:28px auto 0!important}
+.premium-hero .hero-eyebrow,.hero-eyebrow,.help-kicker,.assignment-tag,.stay-hero .help-kicker,.quick-print-hero .help-kicker{
+ color:var(--yellow)!important
+}
+.premium-hero h1,.stay-hero h1,.quick-print-hero h1,.assignment-hero h1{color:var(--fg)!important;letter-spacing:-.06em!important}
+.premium-hero p,.stay-hero p,.quick-print-hero p,.assignment-hero p{color:var(--muted)!important}
+.hero-yellow,.stay-hero h1 span,.quick-print-hero h1 span,.assignment-hero h1 span,
+.assignment-intro-row h2 span,.quick-print-intro h2 span,.stay-section-head h2 span{color:var(--yellow)!important}
+.trust-strip>div,.home-assignment-promo,.stay-benefits article,.stay-owner-cta,
+.stay-category,.stay-listing-card,.quick-print-card,.assignment-card,.assignment-empty,
+.help-section,.help-grid article,.item-rating-panel,.ri{
+ background:var(--surface)!important;border:1px solid var(--line)!important;
+ border-radius:6px!important;color:var(--fg)!important;box-shadow:none!important
+}
+.stay-category,.stay-listing-card,.quick-print-card,.assignment-card,.help-section,.help-grid article{
+ padding:16px!important
+}
+.stay-category:hover,.stay-listing-card:hover,.quick-print-card:hover,.assignment-card:hover{
+ border-color:var(--yellow)!important
+}
+.stay-category strong,.stay-benefits strong,.stay-owner-cta h2,.stay-intro-row h2,
+.quick-print-intro h2,.assignment-intro-row h2,.assignment-card h2,.help-section h2{color:var(--fg)!important}
+.stay-category small,.stay-benefits p,.stay-owner-cta p,.stay-intro-row>p,
+.quick-print-intro>p,.assignment-intro-row>p,.assignment-description,
+.help-section p,.help-intro,.help-grid p{color:var(--muted)!important}
+.readout,.stats .readout{
+ background:var(--lcd-bg)!important;border:1px solid var(--lcd-line)!important;
+ border-radius:6px!important;color:var(--fg)!important;box-shadow:none!important
+}
+.readout .k{color:var(--lcd-label)!important}
+.readout .v{color:var(--yellow)!important;text-shadow:0 0 14px rgba(255,214,10,.25)!important}
+.key,.tab,.tabs,.ri{border-color:var(--line)!important}
+.key{background:var(--surface)!important;color:var(--fg)!important;border-radius:4px!important}
+.key[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--yellow)!important;color:var(--ink)!important;border-color:var(--yellow)!important}
+.btn,.btn:not(.btn-primary){border-radius:4px!important;border-color:var(--line)!important}
+.btn-primary,.btn.btn-primary{background:var(--yellow)!important;border-color:var(--yellow)!important;color:var(--ink)!important}
+.btn-primary:hover,.btn.btn-primary:hover{background:var(--yellow-hi)!important;border-color:var(--yellow-hi)!important}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--fg)!important;border-radius:4px!important
+}
+input::placeholder,textarea::placeholder{color:var(--muted)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--yellow)!important;outline-color:var(--yellow)!important;box-shadow:0 0 0 3px rgba(255,214,10,.1)!important}
+dialog{background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important;border-radius:7px!important}
+dialog::backdrop{background:rgba(0,0,0,.72)!important;backdrop-filter:blur(3px)}
+.dlg{background:var(--surface)!important;color:var(--fg)!important}
+.help-heading h1,.help-section h2{color:var(--yellow)!important}
+.assignment-tag{border-color:rgba(255,214,10,.3)!important;background:rgba(255,214,10,.08)!important}
+.assignment-pdf-preview{background:var(--surface-2)!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.assignment-byline{border-color:var(--line)!important}
+.assignment-byline strong{color:var(--fg)!important}
+.stay-art-window,.quick-print-printer{border-color:var(--lcd-line)!important;background:var(--surface-2)!important}
+footer{border-color:var(--line)!important;color:var(--muted)!important}
+#cr-maintenance-notice .cr-notice-card{border-radius:6px!important;background:linear-gradient(145deg,#1b1c23,#101116)!important;border-color:var(--lcd-line)!important}
+#cr-maintenance-notice .cr-notice-mark{border-radius:5px!important;color:var(--yellow)!important;border-color:var(--lcd-line)!important}
+#cr-maintenance-notice .cr-notice-kicker{color:var(--yellow)!important}
+#cr-maintenance-notice button{border-radius:4px!important;background:var(--yellow)!important;border-color:var(--yellow)!important;color:var(--ink)!important}
+@media(max-width:700px){
+ .space,.stay-page,.quick-print-page,.assignment-page{padding-top:20px!important;padding-bottom:36px!important}
+ .stay-hero,.quick-print-hero,.assignment-hero{width:calc(100% - 28px)!important;margin-top:16px!important;border-radius:6px!important}
+ #viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,#viewAssignments>.assignment-centre,#viewHelp>.help-centre{
+  width:calc(100% - 28px)!important
+ }
+ .trust-strip>div,.stay-benefits article,.stay-owner-cta,.stay-category,.stay-listing-card,
+ .quick-print-card,.assignment-card,.help-section,.help-grid article{padding:13px!important}
+}
+</style>
 </head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Loading CampusRent">
   <div class="loader-card">
