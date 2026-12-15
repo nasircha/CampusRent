@@ -14,10 +14,10 @@ const upload = multer({
   }
 });
 
-router.get('/', async (_req, res, next) => {
+router.get('/', async (req, res, next) => {
   try {
     const posts = await prisma.assignmentPost.findMany({
-      where: { kind: 'offer' },
+      where: { kind: 'offer', ...(typeof req.query.college === 'string' && req.query.college.trim() ? { user: { college: req.query.college.trim() } } : {}) },
       include: { user: { select: { id: true, name: true, college: true } } },
       orderBy: { createdAt: 'desc' },
       take: 100
