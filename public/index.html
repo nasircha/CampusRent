@@ -3704,7 +3704,7 @@ function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<a class=
 function visibleItems(){var u=me();var college=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};var myCollege=college(u&&u.college);return state.items.filter(function(i){if(i.status==='paused')return false;if(u&&u.isAdmin)return true;if(!myCollege)return true;return college(i.ownerCollege)===myCollege})}
 function renderReadout(){var v=visibleItems(),out=v.filter(function(i){return i.status==='rented'}).length;$('#rdOpen').textContent=v.length;$('#rdOut').textContent=out}
 function renderKeys(){var v=visibleItems(),html='<button class="key" data-action="key" data-cat="all" aria-pressed="'+(ui.cat==='all')+'">All<span class="n">'+v.length+'</span></button>';CATS.forEach(function(c){var n=v.filter(function(i){return i.cat===c.id}).length;html+='<button class="key" data-action="key" data-cat="'+c.id+'" aria-pressed="'+(ui.cat===c.id)+'">'+esc(c.label)+'<span class="n">'+n+'</span></button>'});$('#keys').innerHTML=html}
-function renderGrid(){var q=String(ui.q||'').trim().toLowerCase().replace(/\s+/g,' '),list=visibleItems().filter(function(i){if(ui.cat!=='all'&&i.cat!==ui.cat)return false;if(!q)return true;var searchable=[i.title,i.desc,i.loc,catLabel(i.cat),i.cond,i.ownerName].join(' ').toLowerCase().replace(/\s+/g,' ');return searchable.indexOf(q)>-1});list.sort(function(a,b){return ui.sort==='low'?(a.listingType==='SELL'?a.salePrice:a.price)-(b.listingType==='SELL'?b.salePrice:b.price):ui.sort==='high'?(b.listingType==='SELL'?b.salePrice:b.price)-(a.listingType==='SELL'?a.salePrice:a.price):new Date(b.createdAt)-new Date(a.createdAt)});$('#count').textContent=list.length+(list.length===1?' item':' items');var clear=$('#clearSearch');if(clear)clear.hidden=!String(ui.q||'').length;if(!list.length){$('#grid').innerHTML='<li style="grid-column:1/-1"><div class="empty"><p>No items found. Try another keyword or clear your filters.</p><button class="btn btn-sm" data-action="clear-filters">Clear search and filters</button></div></li>';return}$('#grid').innerHTML=list.map(function(i){return '<li><button class="card" data-action="open-item" data-id="'+i.id+'"><span class="img">'+imgHtml(i)+'</span><span class="body"><span class="t">'+esc(i.title)+'</span><span class="m">'+esc(catLabel(i.cat))+' &middot; '+esc(i.cond)+' &middot; '+esc(i.loc)+'</span><span class="m">Listed by <strong>'+esc(i.ownerName||'CampusRent user')+'</strong></span><span class="item-rating-summary">★ '+(Number(i.ratingAverage)||0).toFixed(1)+' <span>('+Number(i.ratingCount||0)+' ratings · '+Number(i.usersUsedCount||0)+' used)</span></span><span class="foot"><span class="lcd">'+(i.listingType==='SELL'?inr(i.salePrice)+' · Buy':i.listingType==='BOTH'?inr(i.price)+'/day · '+inr(i.salePrice)+' buy':inr(i.price)+'/day')+'</span><span class="pill">'+(i.listingType==='BOTH'?'Rent + Sell':i.listingType==='SELL'?'For sale':'For rent')+'</span>'+statusPill(i)+'</span></span></button></li>'}).join('')}
+function renderGrid(){var q=String(ui.q||'').trim().toLowerCase().replace(/\s+/g,' '),list=visibleItems().filter(function(i){if(ui.cat!=='all'&&i.cat!==ui.cat)return false;if(!q)return true;var searchable=[i.title,i.desc,i.loc,catLabel(i.cat),i.cond,i.ownerName].join(' ').toLowerCase().replace(/\s+/g,' ');return searchable.indexOf(q)>-1});list.sort(function(a,b){return ui.sort==='low'?(a.listingType==='SELL'?a.salePrice:a.price)-(b.listingType==='SELL'?b.salePrice:b.price):ui.sort==='high'?(b.listingType==='SELL'?b.salePrice:b.price)-(a.listingType==='SELL'?a.salePrice:a.price):new Date(b.createdAt)-new Date(a.createdAt)});$('#count').textContent=list.length+(list.length===1?' item':' items');var clear=$('#clearSearch');if(clear)clear.hidden=!String(ui.q||'').length;if(!list.length){$('#grid').innerHTML='<li style="grid-column:1/-1"><div class="empty"><p>No items found. Try another keyword or clear your filters.</p><button class="btn btn-sm" data-action="clear-filters">Clear search and filters</button></div></li>';return}$('#grid').innerHTML=list.map(function(i){return '<li><button class="card" data-action="open-item" data-id="'+i.id+'"><span class="img">'+imgHtml(i)+'</span><span class="body"><span class="t">'+esc(i.title)+'</span><span class="m">'+esc(catLabel(i.cat))+' &middot; '+esc(i.cond)+' &middot; '+esc(i.loc)+'</span><span class="m">Listed by <strong>'+esc(i.ownerName||'CampusRent user')+'</strong></span>(i.listingType!=='SELL'?'<span class="item-rating-summary">★ '+(Number(i.ratingAverage)||0).toFixed(1)+' <span>('+Number(i.ratingCount||0)+' rental ratings · '+Number(i.usersUsedCount||0)+' rented)</span></span>':'')<span class="foot"><span class="lcd">'+(i.listingType==='SELL'?inr(i.salePrice)+' · Buy':i.listingType==='BOTH'?inr(i.price)+'/day · '+inr(i.salePrice)+' buy':inr(i.price)+'/day')+'</span><span class="pill">'+(i.listingType==='BOTH'?'Rent + Sell':i.listingType==='SELL'?'For sale':'For rent')+'</span>'+statusPill(i)+'</span></span></button></li>'}).join('')}
 function renderBrowse(){renderReadout();renderKeys();renderGrid()}
 
 function openItem(id) {
@@ -3715,7 +3715,7 @@ function openItem(id) {
   var photos = it.photos && it.photos.length ? it.photos : (it.photo ? [it.photo] : []);
   var messageBtn = own
     ? '<button class="btn" disabled>This is your listing</button>'
-    : '';
+    : '<button type="button" class="btn btn-primary" data-action="message-owner" data-id="' + esc(it.id) + '">Message</button>';
   var gallery = photos.length
     ? '<img id="itemGalleryMain" src="' + esc(photos[0]) + '" alt="' + esc(it.title) + '">'
     : '<span class="ph">' + phSvg(it.cat) + '</span>';
@@ -3735,7 +3735,7 @@ function openItem(id) {
       '<span class="pill">' + esc(it.cond) + '</span><span class="pill">' + esc(catLabel(it.cat)) + '</span></div>' +
     (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') +
     '<p class="muted">Pickup: ' + esc(it.loc) + '<br>Listed by ' + esc(it.ownerName) + '</p>' +
-    '<div class="item-rating-panel"><div><strong>★ ' + (Number(it.ratingAverage)||0).toFixed(1) + '</strong> · ' + Number(it.ratingCount||0) + ' ratings</div><small>' + Number(it.usersUsedCount||0) + ' students have rented this item</small><div id="itemRatingPanel"></div></div>' +
+    (it.listingType!=='SELL' ? '<div class="item-rating-panel"><div><strong>★ ' + (Number(it.ratingAverage)||0).toFixed(1) + '</strong> · ' + Number(it.ratingCount||0) + ' rental ratings</div><small>' + Number(it.usersUsedCount||0) + ' students have rented this item</small><div id="itemRatingPanel"></div></div>' : '') +
     '<div class="item-contact-actions">' + messageBtn + '</div>';
   var dlg = $('#dlgItem');
   if (!dlg.open) dlg.showModal();
@@ -3743,6 +3743,8 @@ function openItem(id) {
 }
 
 async function loadItemRating(id){
+  var currentItem=itemById(id);
+  if(currentItem&&currentItem.listingType==='SELL')return;
   var panel=$('#itemRatingPanel');
   if(!panel)return;
   panel.innerHTML='<span class="muted">Loading ratings...</span>';
