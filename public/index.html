@@ -3872,7 +3872,7 @@ function renderStays(){
     var isFull=Number(s.vacantRooms||0)<=0;
     var availability=isFull?'<span class="stay-availability is-full">HOUSE FULL</span>':'<span class="stay-availability is-open">AVAILABLE</span>';
     var ownerActions=s.ownerId===me().id?'<button class="btn btn-sm" data-action="edit-stay" data-id="'+esc(s.id)+'">Edit</button><button class="btn btn-danger" data-action="delete-stay" data-id="'+esc(s.id)+'">Remove</button>':'';
-    return '<article class="stay-card"><div class="stay-cover">'+cover+'</div><div class="stay-card-body"><h2>'+esc(s.title)+'</h2><p class="stay-meta">⌖ '+esc(s.address)+'</p>'+availability+'<div class="stay-actions"><button class="btn btn-primary" data-action="stay-details" data-id="'+esc(s.id)+'">View full details</button>'+ownerActions+'</div></div></article>';
+    return '<article class="card stay-market-card"><span class="img">'+cover+'</span><span class="body"><span class="t">'+esc(s.title)+'</span><span class="m">⌖ '+esc(s.address)+'</span><span class="foot">'+(isFull?'<span class="pill bad">House full</span>':'<span class="pill ok">Available</span>')+'<button class="btn btn-sm btn-primary" data-action="stay-details" data-id="'+esc(s.id)+'">View details</button>'+ownerActions+'</span></span></article>';
   }).join('');
 }
 async function compressStayPhoto(file){
@@ -5320,5 +5320,38 @@ input::placeholder,textarea::placeholder{color:#898779}
 #viewMsgs #chatMessages .chat-bubble.mine .chat-seen-status,
 #viewMsgs #chatMessages .chat-bubble.mine .chat-seen-status span{
   color:#FFD60A!important;
+}
+</style>
+
+
+<style id="hostel-cards-match-rental">
+/* Hostel listing cards use the same visual structure and responsive sizing as Rental cards. */
+#viewStays .stay-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:18px!important;align-items:stretch}
+#viewStays .stay-market-card{display:block!important;width:100%;height:100%;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.10);border-radius:15px;background:linear-gradient(155deg,#1c1d22,#141519);box-shadow:0 8px 24px rgba(0,0,0,.16);color:var(--fg);text-align:left}
+#viewStays .stay-market-card .img{display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:#202127}
+#viewStays .stay-market-card .img img{display:block;width:100%;height:100%;object-fit:cover}
+#viewStays .stay-market-card .stay-cover-placeholder{display:grid;width:100%;height:100%;place-items:center}
+#viewStays .stay-market-card .body{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px 15px 15px}
+#viewStays .stay-market-card .t{display:block;min-width:0;font-size:16px;line-height:1.3;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewStays .stay-market-card .m{display:block;min-width:0;margin:0;color:var(--muted);font-size:13px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewStays .stay-market-card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+#viewStays .stay-market-card .foot .btn{margin-left:auto}
+#viewStays .stay-market-card .foot [data-action="edit-stay"],#viewStays .stay-market-card .foot [data-action="delete-stay"]{margin-left:0}
+#viewStays .stay-market-card:hover{border-color:rgba(255,214,10,.35);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+@media(max-width:700px){
+ #viewStays .stay-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #viewStays .stay-market-card{min-width:0!important;max-width:100%!important;border-radius:10px}
+ #viewStays .stay-market-card .img{aspect-ratio:1.18/1}
+ #viewStays .stay-market-card .body{min-width:0;padding:8px 9px 10px;gap:4px}
+ #viewStays .stay-market-card .t{font-size:13px;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ #viewStays .stay-market-card .m{font-size:10px;line-height:1.35}
+ #viewStays .stay-market-card .foot{gap:4px;align-items:center}
+ #viewStays .stay-market-card .foot .pill{font-size:9px;padding:3px 5px}
+ #viewStays .stay-market-card .foot .btn{font-size:10px;padding:6px 7px;margin-left:auto}
+}
+@media(max-width:380px){
+ #viewStays .stay-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #viewStays .stay-market-card .body{padding:7px}
+ #viewStays .stay-market-card .m{font-size:9px}
 }
 </style>
