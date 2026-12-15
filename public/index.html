@@ -2968,10 +2968,14 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
         </header>
         <div class="chat-layout" aria-label="Messages inbox">
           <aside class="chat-sidebar">
-            <div class="inbox-topline"><div><span class="inbox-kicker">YOUR SPACE</span><h2>Inbox</h2></div><span class="inbox-live-dot" title="Your inbox"></span></div>
             <div class="direct-search">
-              <label for="directUserSearch">FIND A STUDENT</label>
-              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Search Gmail username" autocomplete="off"></div>
+              <div class="student-search-heading">
+                <span class="student-search-icon" aria-hidden="true">⌕</span>
+                <div><h2>Find a student</h2><p>Start a private conversation on your campus.</p></div>
+              </div>
+              <label for="directUserSearch">STUDENT GMAIL USERNAME</label>
+              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Enter username before @gmail.com" autocomplete="off" spellcheck="false"></div>
+              <small class="student-search-hint">Type at least 3 characters to search verified accounts.</small>
               <div id="directSearchResults" aria-live="polite"></div>
             </div>
             <div class="conversation-list-heading"><span>RECENT CHATS</span><small>Private conversations</small></div>
