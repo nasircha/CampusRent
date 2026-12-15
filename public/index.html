@@ -3852,7 +3852,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
   if(space){$('#navSpace').setAttribute('aria-current','page');$('#navAdmin').hidden=!ui.adminNav;renderSpace();}
   else {ui.adminNav=false;$('#navAdmin').hidden=true;}
-  if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){loadConversations().then(function(){if(!activeDirectChatId&&directChats.length){var latest=directChats.slice().sort(function(a,b){return new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt)});openDirectChat(latest[0].id,false);}}).catch(function(error){toast(error.message);});}}
+  if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){loadConversations().catch(function(error){toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
