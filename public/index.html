@@ -3075,7 +3075,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
    </section>
    <section class="stay-intro-row"><div><p class="help-kicker">MAKE YOUR MOVE</p><h2>Find a stay that<br>fits your life.</h2></div><p>Whether you need a hostel, a PG or a flat, explore options shared by local owners and students.</p></section>
    <section class="stay-category-grid" aria-label="Explore accommodation types"><button class="stay-category stay-category-hostel" type="button" data-stay-filter="HOSTEL"><span class="stay-category-no">01 / COMMUNITY</span><strong>Hostels</strong><small>Student-friendly living</small><span class="stay-category-arrow">↗</span></button><button class="stay-category stay-category-pg" type="button" data-stay-filter="PG"><span class="stay-category-no">02 / COMFORT</span><strong>PGs</strong><small>A convenient place to stay</small><span class="stay-category-arrow">↗</span></button><button class="stay-category stay-category-flat" type="button" data-stay-filter="FLAT"><span class="stay-category-no">03 / YOUR SPACE</span><strong>Flats</strong><small>Make a place your own</small><span class="stay-category-arrow">↗</span></button></section>
-   <section class="stay-listing-section" id="stayListingSection"><div class="stay-section-head"><div><p class="help-kicker">EXPLORE THE NEIGHBOURHOOD</p><h2>Places to discover<span>.</span></h2><p>Browse available stays shared by your campus community.</p></div><button class="btn btn-primary" id="stayCreateBtn" type="button">＋ List your place</button></div><div class="stay-toolbar"><div class="stay-filters" role="group" aria-label="Accommodation type"><button class="stay-filter active" data-stay-filter="ALL" type="button">All stays</button><button class="stay-filter" data-stay-filter="PG" type="button">PG</button><button class="stay-filter" data-stay-filter="HOSTEL" type="button">Hostel</button><button class="stay-filter" data-stay-filter="FLAT" type="button">Flat</button></div></div><div id="stayListings" class="stay-grid" aria-live="polite"><div class="stay-empty">Loading accommodation...</div></div></section>
+   <section class="stay-listing-section" id="stayListingSection"><div class="stay-section-head"><div><p class="help-kicker">EXPLORE THE NEIGHBOURHOOD</p><h2>Places to discover<span>.</span></h2><p>Browse available stays shared by your campus community.</p></div><button class="btn btn-primary" id="stayCreateBtn" type="button">＋ List your place</button></div><div class="stay-toolbar"><div class="stay-filters" role="group" aria-label="Accommodation type"><button class="stay-filter active" data-stay-filter="ALL" type="button">All stays</button><button class="stay-filter" data-stay-filter="PG" type="button">PG</button><button class="stay-filter" data-stay-filter="HOSTEL" type="button">Hostel</button><button class="stay-filter" data-stay-filter="FLAT" type="button">Flat</button></div><div class="stay-filters" role="group" aria-label="Who can stay"><button class="stay-filter active" data-stay-gender-filter="ALL" type="button">All</button><button class="stay-filter" data-stay-gender-filter="BOYS" type="button">Boys</button><button class="stay-filter" data-stay-gender-filter="GIRLS" type="button">Girls</button><button class="stay-filter" data-stay-gender-filter="COED" type="button">Co-ed</button></div></div><div id="stayListings" class="stay-grid" aria-live="polite"><div class="stay-empty">Loading accommodation...</div></div></section>
    <section class="stay-benefits"><div><p class="help-kicker">A BETTER WAY TO FIND YOUR STAY</p><h2>Know the place<br>before you visit.</h2></div><article><span>01</span><strong>Useful facilities</strong><p>Check Wi-Fi, water cooler, food and other facilities shared by the owner.</p></article><article><span>02</span><strong>Clear house rules</strong><p>See gate timings and important details before making a visit.</p></article><article><span>03</span><strong>Campus community</strong><p>Explore places listed for students from your college.</p></article></section>
    <section class="stay-owner-cta"><div><p class="help-kicker">FOR PROPERTY OWNERS</p><h2>Have a place<br>worth sharing?</h2><p>Put your hostel, PG or flat in front of students looking for a stay.</p></div><button class="btn btn-primary" type="button" data-action="create-stay">List your place ↗</button></section>
    <p class="stay-footnote">Listings are reviewed by the CampusRent admin team before they appear. Confirm facilities and house rules with the owner before visiting.</p>
@@ -3281,7 +3281,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
  </form></dialog>
 <dialog id="dlgStay"><form class="dlg" id="stayForm" novalidate>
   <div class="dlg-head"><h2 id="stayFormTitle">List your place</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>
-  <div class="field"><label for="stayType">Type</label><select id="stayType"><option value="HOSTEL">Hostel</option><option value="PG">PG</option><option value="FLAT">Flat</option></select></div>
+  <div class="field"><label for="stayType">Type</label><select id="stayType"><option value="HOSTEL">Hostel</option><option value="PG">PG</option><option value="FLAT">Flat</option></select></div><div class="field"><label for="stayGender">Who can stay here?</label><select id="stayGender" required><option value="">Select accommodation type</option><option value="BOYS">Boys</option><option value="GIRLS">Girls</option><option value="COED">Co-ed (Boys &amp; Girls)</option></select></div>
   <div class="field"><label for="stayTitle">Hostel / PG / Flat name</label><input id="stayTitle" maxlength="80" placeholder="e.g. Sunrise Boys Hostel" required></div>
   <div class="field"><label for="stayAddress">Full location / address</label><input id="stayAddress" maxlength="180" placeholder="Area, landmark or full address" required></div>
   <div class="field"><label for="stayMapLink">Google Maps location link</label><input id="stayMapLink" type="url" maxlength="500" placeholder="Paste Google Maps share link (optional)"><small class="hint">Google Maps → Share → Copy link</small></div>
@@ -3855,7 +3855,7 @@ $("#assignmentForm").addEventListener("submit",async function(event){event.preve
 
 
 /* Hostel, PG and flat listings */
-var stayData=[],stayFilter='ALL',stayFiles=[];
+var stayData=[],stayFilter='ALL',stayGenderFilter='ALL',stayFiles=[];
 async function loadStays(){
   var box=$('#stayListings');if(!box)return;
   if(!me()){box.innerHTML='<div class="stay-empty">Log in to explore places listed by students of your college.</div>';return}
@@ -3865,14 +3865,15 @@ async function loadStays(){
 }
 function renderStays(){
   var box=$('#stayListings');if(!box)return;
-  var rows=stayData.filter(function(s){return stayFilter==='ALL'||s.type===stayFilter});
+  var rows=stayData.filter(function(s){return (stayFilter==='ALL'||s.type===stayFilter)&&(stayGenderFilter==='ALL'||s.gender===stayGenderFilter)});
   if(!rows.length){var heading=stayFilter==='ALL'?'No stays listed yet':'No '+stayFilter.toLowerCase()+' listings yet';box.innerHTML='<div class="stay-empty"><div style="font-size:34px;margin-bottom:10px;color:var(--yellow)">⌂</div><strong style="display:block;color:var(--fg);font-size:18px;margin-bottom:8px">'+heading+'</strong><p style="max-width:460px;margin:0 auto 16px;line-height:1.6">Be the first to share a place with students in your campus community. New listings appear after admin approval.</p><button class="btn btn-primary" type="button" data-action="create-stay">＋ List your place</button></div>';return}
   box.innerHTML=rows.map(function(s){
     var cover=s.photos&&s.photos[0]?'<img src="'+esc(s.photos[0])+'" alt="'+esc(s.title)+'" loading="lazy">':'<span class="stay-cover-placeholder">⌂</span>';
     var isFull=Number(s.vacantRooms||0)<=0;
     var availability=isFull?'<span class="stay-availability is-full">HOUSE FULL</span>':'<span class="stay-availability is-open">AVAILABLE</span>';
     var ownerActions=s.ownerId===me().id?'<button class="btn btn-sm" data-action="edit-stay" data-id="'+esc(s.id)+'">Edit</button><button class="btn btn-danger" data-action="delete-stay" data-id="'+esc(s.id)+'">Remove</button>':'';
-    return '<article class="card stay-market-card"><span class="img">'+cover+'</span><span class="body"><span class="t">'+esc(s.title)+'</span><span class="m">⌖ '+esc(s.address)+'</span><span class="foot">'+(isFull?'<span class="pill bad">House full</span>':'<span class="pill ok">Available</span>')+'<button class="btn btn-sm btn-primary" data-action="stay-details" data-id="'+esc(s.id)+'">View details</button>'+ownerActions+'</span></span></article>';
+    var genderLabel=s.gender==='BOYS'?'Boys':s.gender==='GIRLS'?'Girls':s.gender==='COED'?'Co-ed':'Not specified';
+    return '<article class="card stay-market-card"><span class="img">'+cover+'</span><span class="body"><span class="t">'+esc(s.title)+'</span><span class="m">⌖ '+esc(s.address)+'</span><span class="stay-gender-label">'+genderLabel+'</span><span class="foot">'+(isFull?'<span class="pill bad">House full</span>':'<span class="pill ok">Available</span>')+'<button class="btn btn-sm btn-primary" data-action="stay-details" data-id="'+esc(s.id)+'">View details</button>'+ownerActions+'</span></span></article>';
   }).join('');
 }
 async function compressStayPhoto(file){
@@ -3896,7 +3897,7 @@ function openStayForm(){
 function openStayEdit(id){
  var s=stayData.find(function(x){return x.id===id});
  if(!s||!me()||s.ownerId!==me().id)return;
- editingStayId=s.id;$('#stayForm').reset();$('#stayType').value=s.type;$('#stayTitle').value=s.title;$('#stayAddress').value=s.address;$('#stayMapLink').value=s.mapLink||'';$('#stayOwnerName').value=s.ownerName||'';$('#stayContactPhone').value=s.contactPhone||'';$('#stayFacilities').value=s.facilities||'';$('#stayGateTiming').value=s.gateTiming||'';
+ editingStayId=s.id;$('#stayForm').reset();$('#stayType').value=s.type;$('#stayGender').value=s.gender||'';$('#stayTitle').value=s.title;$('#stayAddress').value=s.address;$('#stayMapLink').value=s.mapLink||'';$('#stayOwnerName').value=s.ownerName||'';$('#stayContactPhone').value=s.contactPhone||'';$('#stayFacilities').value=s.facilities||'';$('#stayGateTiming').value=s.gateTiming||'';
  $('#stayError').textContent='';$('#stayPhotoPreviews').innerHTML='';
  $('#stayExistingPhotos').innerHTML=(s.photos||[]).map(function(url,i){return '<label class="stay-edit-photo"><input type="checkbox" data-stay-keep checked value="'+esc(url)+'"><img src="'+esc(url)+'" alt="Current listing photo '+(i+1)+'"><span>Keep photo '+(i+1)+'</span></label>'}).join('');
  $('#stayFormTitle').textContent='Edit your listing';$('#staySubmit').textContent='Save changes';$('#dlgStay').showModal();
@@ -3904,6 +3905,7 @@ function openStayEdit(id){
 $('#stayForm').addEventListener('submit',async function(e){
  e.preventDefault();var err=$('#stayError'),button=$('#staySubmit');
  var title=$('#stayTitle').value.trim(),address=$('#stayAddress').value.trim(),ownerName=$('#stayOwnerName').value.trim();
+ if(!$('#stayGender').value)return err.textContent='Select who can stay here: Boys, Girls or Co-ed.';
  if(title.length<3)return err.textContent='Enter a place name of at least 3 characters.';
  if(address.length<3)return err.textContent='Enter the location.';
  if(ownerName.length<2)return err.textContent='Enter the owner name.';
@@ -3912,7 +3914,7 @@ $('#stayForm').addEventListener('submit',async function(e){
  var mapLink=$('#stayMapLink').value.trim();
  if(!/^[6-9]\d{9}$/.test(contactPhone))return err.textContent='Enter a valid 10-digit Indian mobile number. You can include +91 or spaces too.';
  if(mapLink&&!/^https:\/\/(?:maps\.app\.goo\.gl|(?:www\.)?google\.com\/maps|maps\.google\.com)\//i.test(mapLink))return err.textContent='Paste a valid Google Maps share link.';
- var details={ownerName:ownerName,facilities:$('#stayFacilities').value.trim(),gateTiming:$('#stayGateTiming').value};
+ var details={ownerName:ownerName,facilities:$('#stayFacilities').value.trim(),gateTiming:$('#stayGateTiming').value,gender:$('#stayGender').value};
  var photos=Array.from($('#stayPhotos').files||[]);
  if(photos.length>5)return err.textContent='You can upload a maximum of 5 photos.';
  if(photos.some(function(file){return !/^image\/(jpeg|png|webp)$/.test(file.type)}))return err.textContent='Please choose JPG, PNG or WebP photos.';
@@ -3924,7 +3926,7 @@ $('#stayForm').addEventListener('submit',async function(e){
   for(var photo of photos){compressed.push(await compressStayPhoto(photo))}
   var totalBytes=compressed.reduce(function(sum,file){return sum+file.size},0);
   if(totalBytes>3900000)throw new Error('Photos are still too large. Please choose fewer or smaller photos.');
-  var fd=new FormData();fd.append('type',$('#stayType').value);fd.append('title',title);fd.append('address',address);fd.append('mapLink',mapLink);fd.append('contactPhone',contactPhone);fd.append('ownerName',ownerName);fd.append('facilities',details.facilities);fd.append('gateTiming',details.gateTiming);
+  var fd=new FormData();fd.append('type',$('#stayType').value);fd.append('gender',details.gender);fd.append('title',title);fd.append('address',address);fd.append('mapLink',mapLink);fd.append('contactPhone',contactPhone);fd.append('ownerName',ownerName);fd.append('facilities',details.facilities);fd.append('gateTiming',details.gateTiming);
   if(editingStayId)fd.append('keepPhotos',JSON.stringify(kept));
   compressed.forEach(function(file){fd.append('photos',file,file.name)});
   button.textContent=editingStayId?'Saving...':'Uploading...';
@@ -4319,7 +4321,7 @@ document.addEventListener('click', async function(e) {
       if(!confirm('Remove your accommodation listing?'))break;
       try{await api('/stays/'+encodeURIComponent(id),{method:'DELETE'});await loadStays();toast('Your listing has been removed.')}catch(error){toast(error.message)}
       break;
-    case 'stay-details': { var stay=stayData.find(function(x){return x.id===id}); if(stay){var mapUrl=stay.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stay.address));var gallery=stay.photos&&stay.photos.length?'<div class="stay-detail-gallery">'+stay.photos.map(function(p){return '<img class="stay-detail-photo" src="'+esc(p)+'" alt="'+esc(stay.title)+'">'}).join('')+'</div>':'<div class="stay-empty">No photos uploaded yet.</div>';var facilities=String(stay.facilities||'').split(/[,\\n]/).map(function(x){return x.trim()}).filter(Boolean);var tags=facilities.length?'<div class="stay-facility-tags">'+facilities.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'<p class="stay-meta">Facilities not added.</p>';var body='<div class="dlg-head"><h2 class="stay-detail-title">'+esc(stay.title)+'</h2><button type="button" class="x" data-action="close">&times;</button></div>'+gallery+'<p class="stay-type">'+esc(stay.type)+'</p><p class="stay-meta">⌖ '+esc(stay.address)+'</p><div class="stay-owner"><strong>Owner: '+esc(stay.ownerName||'Not provided')+'</strong></div><h3 style="margin-top:18px;font-size:15px">Facilities</h3>'+tags+(stay.gateTiming?'<p class="stay-gate-note">◷ '+esc(stay.gateTiming)+'</p>':'')+'<div class="stay-actions"><a class="btn btn-primary" href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">Open location in Maps</a>'+(stay.contactPhone?'<a class="btn stay-outline" href="https://wa.me/91'+String(stay.contactPhone).replace(/\D/g,'').slice(-10)+'" target="_blank" rel="noopener noreferrer">WhatsApp owner</a>':'')+'</div>';$('#itemBody').innerHTML=body;$('#dlgItem').showModal();}} break;
+    case 'stay-details': { var stay=stayData.find(function(x){return x.id===id}); if(stay){var mapUrl=stay.mapLink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(stay.address));var gallery=stay.photos&&stay.photos.length?'<div class="stay-detail-gallery">'+stay.photos.map(function(p){return '<img class="stay-detail-photo" src="'+esc(p)+'" alt="'+esc(stay.title)+'">'}).join('')+'</div>':'<div class="stay-empty">No photos uploaded yet.</div>';var facilities=String(stay.facilities||'').split(/[,\\n]/).map(function(x){return x.trim()}).filter(Boolean);var tags=facilities.length?'<div class="stay-facility-tags">'+facilities.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>':'<p class="stay-meta">Facilities not added.</p>';var genderLabel=stay.gender==='BOYS'?'Boys Hostel / Stay':stay.gender==='GIRLS'?'Girls Hostel / Stay':stay.gender==='COED'?'Co-ed Stay':'Stay type not specified';var body='<div class="dlg-head"><h2 class="stay-detail-title">'+esc(stay.title)+'</h2><button type="button" class="x" data-action="close">&times;</button></div>'+gallery+'<p class="stay-type">'+esc(stay.type)+'</p><p class="stay-gender-label">'+genderLabel+'</p><p class="stay-meta">⌖ '+esc(stay.address)+'</p><div class="stay-owner"><strong>Owner: '+esc(stay.ownerName||'Not provided')+'</strong></div><h3 style="margin-top:18px;font-size:15px">Facilities</h3>'+tags+(stay.gateTiming?'<p class="stay-gate-note">◷ '+esc(stay.gateTiming)+'</p>':'')+'<div class="stay-actions"><a class="btn btn-primary" href="'+mapUrl+'" target="_blank" rel="noopener noreferrer">Open location in Maps</a>'+(stay.contactPhone?'<a class="btn stay-outline" href="https://wa.me/91'+String(stay.contactPhone).replace(/\D/g,'').slice(-10)+'" target="_blank" rel="noopener noreferrer">WhatsApp owner</a>':'')+'</div>';$('#itemBody').innerHTML=body;$('#dlgItem').showModal();}} break;
     case 'retry-active-chat': if(activeDirectChatId)openDirectChat(activeDirectChatId); break;
     case 'open-login':
       openAuth('login');
@@ -4691,7 +4693,7 @@ async function reconnectCampusRent(){
 window.addEventListener('offline',showNetworkOffline);
 window.addEventListener('online',reconnectCampusRent);
 $('#networkRetry').addEventListener('click',reconnectCampusRent);
-document.addEventListener('click',function(e){var filter=e.target.closest('[data-stay-filter]');if(filter){stayFilter=filter.getAttribute('data-stay-filter');document.querySelectorAll('.stay-filter').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-stay-filter')===stayFilter)});renderStays();if(filter.classList.contains('stay-category'))$('#stayListingSection').scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('click',function(e){var genderFilter=e.target.closest('[data-stay-gender-filter]');if(genderFilter){stayGenderFilter=genderFilter.getAttribute('data-stay-gender-filter');document.querySelectorAll('[data-stay-gender-filter]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-stay-gender-filter')===stayGenderFilter)});renderStays();return;}var filter=e.target.closest('[data-stay-filter]');if(filter){stayFilter=filter.getAttribute('data-stay-filter');document.querySelectorAll('.stay-filter[data-stay-filter]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-stay-filter')===stayFilter)});renderStays();if(filter.classList.contains('stay-category'))$('#stayListingSection').scrollIntoView({behavior:'smooth',block:'start'})}});
 if(!navigator.onLine)showNetworkOffline();
 
 (async function init(){
