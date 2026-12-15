@@ -4920,33 +4920,3 @@ input::placeholder,textarea::placeholder{color:#898779}
  setTimeout(sync,0);
 })();
 </script>
-
-
-<!-- Temporary CampusRent visitor notice -->
-<style id="campusrent-maintenance-notice">
-#cr-maintenance-notice{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:22px;background:rgba(5,6,5,.94);backdrop-filter:blur(8px);color:#f3f1e8}
-#cr-maintenance-notice[hidden]{display:none}
-#cr-maintenance-notice .cr-notice-card{width:min(100%,480px);padding:clamp(25px,6vw,42px);border:1px solid #62552e;border-radius:14px;background:linear-gradient(145deg,#1c1b14,#11110e);box-shadow:0 24px 90px #0009;text-align:center}
-#cr-maintenance-notice .cr-notice-mark{width:48px;height:48px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid #8b7538;border-radius:12px;color:#e6c75a;font:700 21px monospace}
-#cr-maintenance-notice .cr-notice-kicker{margin:0 0 10px;color:#e6c75a;font:700 10px monospace;letter-spacing:.18em;text-transform:uppercase}
-#cr-maintenance-notice h1{margin:0 0 13px;color:#f3f1e8;font-size:clamp(25px,6vw,34px);line-height:1.15}
-#cr-maintenance-notice .cr-notice-copy{margin:0 auto 24px;max-width:360px;color:#b9b6a8;font-size:14px;line-height:1.75}
-#cr-maintenance-notice button{min-height:44px;padding:0 22px;border:1px solid #e6c75a;border-radius:7px;background:#e6c75a;color:#15140f;font-weight:750;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){#cr-maintenance-notice .cr-notice-card{animation:crNoticeIn .35s ease-out}@keyframes crNoticeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}}
-</style>
-<div id="cr-maintenance-notice" role="dialog" aria-modal="true" aria-labelledby="cr-maintenance-title">
- <section class="cr-notice-card">
-  <div class="cr-notice-mark" aria-hidden="true">CR</div>
-  <p class="cr-notice-kicker">CampusRent update</p>
-  <h1 id="cr-maintenance-title">We'll be back soon.</h1>
-  <p class="cr-notice-copy">CampusRent is temporarily unavailable while we make a few improvements. Thank you for your patience. Please check back soon.</p>
-  <button type="button" id="cr-notice-close">Got it</button>
- </section>
-</div>
-<script id="campusrent-maintenance-notice-script">
-(function(){
- var notice=document.getElementById('cr-maintenance-notice');
- var close=document.getElementById('cr-notice-close');
- if(close&&notice)close.addEventListener('click',function(){notice.hidden=true});
-})();
-</script>
