@@ -33,7 +33,7 @@ router.get('/activity', requireAuth, requireAdmin, async (_req, res, next) => {
     }));
     const loggedInNow = enrichedUsers.filter(u => u.presence === 'logged_in').length;
     res.json({
-      summary: { totalUsers, verifiedUsers, totalSignups, loggedInNow, loggedOut: totalUsers - loggedInNow },
+      summary: { totalSignups, activeUsers: loggedInNow },
       users: enrichedUsers,
       activities
     });
