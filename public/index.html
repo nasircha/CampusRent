@@ -1301,7 +1301,7 @@ main>section{min-width:0}
   letter-spacing:-.04em!important;font-weight:850!important;
 }
 #viewMsgs .messages-page-heading h1:after{
-  content:".";color:#e6c75a!important;
+  content:".";color:#ffd60a!important;
 }
 #viewMsgs .messages-page-heading p{
   color:#aaa99d!important;font-size:13px!important;
@@ -1318,11 +1318,11 @@ main>section{min-width:0}
 #viewMsgs .inbox-topline{
   min-height:94px!important;padding:19px 20px!important;
   display:flex!important;align-items:center!important;justify-content:space-between!important;
-  background:radial-gradient(ellipse at 88% 25%,rgba(230,199,90,.14),transparent 42%),linear-gradient(115deg,#242218,#171710)!important;
+  background:radial-gradient(ellipse at 88% 25%,rgba(255,214,10,.14),transparent 42%),linear-gradient(115deg,#242218,#171710)!important;
   border-bottom:1px solid #39372a!important;
 }
 #viewMsgs .inbox-kicker{
-  display:block!important;margin-bottom:7px!important;color:#e6c75a!important;
+  display:block!important;margin-bottom:7px!important;color:#ffd60a!important;
   font:700 9px var(--font-mono)!important;letter-spacing:.18em!important;
 }
 #viewMsgs .inbox-topline h2{
@@ -1331,7 +1331,7 @@ main>section{min-width:0}
 }
 #viewMsgs .inbox-live-dot{
   width:10px!important;height:10px!important;flex:0 0 10px!important;
-  background:#e6c75a!important;box-shadow:0 0 0 6px rgba(230,199,90,.1),0 0 18px rgba(230,199,90,.35)!important;
+  background:#ffd60a!important;box-shadow:0 0 0 6px rgba(255,214,10,.1),0 0 18px rgba(255,214,10,.35)!important;
 }
 #viewMsgs .direct-search{
   padding:15px 17px 14px!important;background:#181811!important;
@@ -1354,7 +1354,7 @@ main>section{min-width:0}
   background:#15150f!important;border:0!important;border-bottom:1px solid #39372a!important;
 }
 #viewMsgs .conversation-list-heading>span{
-  color:#e6c75a!important;font:700 9px var(--font-mono)!important;letter-spacing:.15em!important;
+  color:#ffd60a!important;font:700 9px var(--font-mono)!important;letter-spacing:.15em!important;
 }
 #viewMsgs .conversation-list-heading small{color:#8f8c7e!important;font-size:10px!important}
 #viewMsgs #conversationList{
@@ -1366,21 +1366,21 @@ main>section{min-width:0}
   background:rgba(255,255,255,.018)!important;
 }
 #viewMsgs #conversationList .conversation-item:hover{
-  background:rgba(230,199,90,.07)!important;border-color:rgba(230,199,90,.2)!important;
+  background:rgba(255,214,10,.07)!important;border-color:rgba(255,214,10,.2)!important;
 }
 #viewMsgs #conversationList .conversation-item.active{
-  background:linear-gradient(100deg,rgba(230,199,90,.16),rgba(230,199,90,.045))!important;
-  border-color:rgba(230,199,90,.42)!important;box-shadow:inset 3px 0 #e6c75a!important;
+  background:linear-gradient(100deg,rgba(255,214,10,.16),rgba(255,214,10,.045))!important;
+  border-color:rgba(255,214,10,.42)!important;box-shadow:inset 3px 0 #ffd60a!important;
 }
 #viewMsgs #conversationList .conversation-avatar{
-  border-radius:10px!important;background:#e6c75a!important;color:#15140f!important;
+  border-radius:10px!important;background:#ffd60a!important;color:#15140f!important;
 }
 #viewMsgs #conversationList .conversation-copy strong{color:#f3f1e8!important;font-size:13px!important}
 #viewMsgs #conversationList .conversation-copy small{color:#aaa99d!important;font-size:11px!important}
 #viewMsgs #conversationList .conversation-time{color:#8f8c7e!important;font-size:10px!important}
 #viewMsgs .inbox-empty{
   margin:12px 4px!important;padding:28px 18px!important;border:1px dashed #49432c!important;
-  border-radius:13px!important;background:rgba(230,199,90,.035)!important;color:#f3f1e8!important;
+  border-radius:13px!important;background:rgba(255,214,10,.035)!important;color:#f3f1e8!important;
 }
 #viewMsgs .inbox-empty strong{color:#f3f1e8!important}
 #viewMsgs .inbox-empty small{color:#aaa99d!important}
@@ -3938,8 +3938,7 @@ function syncMobileBottomNav(){
 function route() {
   syncMobileBottomNav();
   var space = location.hash === '#my-space';
-  var messages = false;
-  if (location.hash === '#messages') history.replaceState({campusRentHome:true},'',location.pathname+location.search+'#browse');
+  var messages = location.hash === '#messages';
   var help = location.hash === '#help';
   var assignments = location.hash === '#assignments';
   var stays = location.hash === '#stays';
