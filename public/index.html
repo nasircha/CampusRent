@@ -5199,3 +5199,29 @@ input::placeholder,textarea::placeholder{color:#898779}
  #viewBrowse .grid,#viewStays .stay-category-grid,#viewStays .stay-grid,#viewQuickPrint .quick-print-grid,#viewAssignments .assignment-grid,#viewHelp .help-grid,#viewSpace #spaceBody .list{gap:7px!important}
 }
 </style>
+
+
+<style id="campusrent-mobile-header-fixed-final">
+@media(max-width:700px){
+ body>header.top{position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:0!important;right:0!important;width:100%!important;z-index:60000!important;display:block!important;visibility:visible!important;transform:none!important;margin:0!important}
+ body>header.top>.wrap{display:flex!important;flex-wrap:wrap!important;align-items:center!important;width:100%!important;max-width:none!important}
+ body>header.top nav.nav{order:3!important;flex:0 0 100%!important;width:100%!important}
+ body>main{padding-top:calc(var(--cr-site-header-height,104px) + env(safe-area-inset-top,0px))!important}
+ body.chat-fullscreen>main{padding-top:0!important}
+}
+</style>
+<script id="campusrent-mobile-header-height-sync">
+(function(){
+ function sync(){
+  if(!window.matchMedia('(max-width:700px)').matches)return;
+  var h=document.querySelector('body>header.top');if(!h)return;
+  var n=Math.ceil(h.getBoundingClientRect().height);
+  if(n>0){document.documentElement.style.setProperty('--cr-site-header-height',n+'px');document.documentElement.style.setProperty('--cr-mobile-header-height',n+'px')}
+ }
+ document.addEventListener('DOMContentLoaded',sync);window.addEventListener('load',sync,{passive:true});
+ window.addEventListener('resize',sync,{passive:true});window.addEventListener('orientationchange',sync,{passive:true});
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',sync,{passive:true});
+ if(window.ResizeObserver)document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('body>header.top');if(h)new ResizeObserver(sync).observe(h)});
+ document.addEventListener('click',function(){requestAnimationFrame(sync)},true);sync();
+})();
+</script>
