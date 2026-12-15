@@ -333,7 +333,33 @@
   #viewBrowse .card .lcd { font-size: 10px; }
 }
 
-\n/* Cleaner marketplace cards and a more usable desktop admin workspace */\n#viewBrowse .grid{gap:18px!important;align-items:stretch}\n#viewBrowse .card{height:100%;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.10);border-radius:15px;background:linear-gradient(155deg,#1c1d22,#141519);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}\n#viewBrowse .card:hover{transform:translateY(-3px);border-color:rgba(255,214,10,.35);box-shadow:0 14px 30px rgba(0,0,0,.25)}\n#viewBrowse .card .img{display:block;aspect-ratio:4/3;overflow:hidden;background:#202127}\n#viewBrowse .card .img img{width:100%;height:100%;object-fit:cover;display:block}\n#viewBrowse .card .body{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px 15px 15px}\n#viewBrowse .card .t{font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n#viewBrowse .card .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}\n#viewBrowse .card .item-rating-summary{margin-top:2px}\n#viewBrowse .card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}\n#viewBrowse .card .lcd{font-size:13px;font-weight:800;white-space:nowrap}\n#viewSpace>.wrap{width:min(100% - 40px,1240px);margin-inline:auto}\n#viewSpace #spaceBody{min-width:0}\n#viewSpace #spaceBody>.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}\n#viewSpace #spaceBody>.stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}\n#viewSpace #spaceBody .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px;overflow:visible}\n#viewSpace #spaceBody .tab{flex:0 0 auto;white-space:nowrap}\n#viewSpace #spaceBody .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;list-style:none}\n#viewSpace #spaceBody .ri{min-width:0;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}\n#viewSpace #spaceBody .ri .mm{overflow-wrap:anywhere}\n#viewSpace #spaceBody .ri .acts{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}\n#viewSpace #spaceBody .activity-table{width:100%;min-width:0!important}\n#viewSpace #spaceBody .activity-table th,#viewSpace #spaceBody .activity-table td{padding:12px 10px;overflow-wrap:anywhere}\n@media(max-width:760px){#viewBrowse .grid{gap:10px!important}#viewBrowse .card{border-radius:12px}#viewBrowse .card .body{padding:10px}#viewBrowse .card .t{font-size:14px}#viewSpace>.wrap{width:calc(100% - 28px)}#viewSpace #spaceBody .list{grid-template-columns:minmax(0,1fr)}#viewSpace #spaceBody .ri{grid-template-columns:48px minmax(0,1fr);gap:9px}#viewSpace #spaceBody .ri .acts{grid-column:1/-1;justify-content:flex-start;width:100%}#viewSpace #spaceBody .activity-table{min-width:720px!important}}\n
+
+/* Cleaner marketplace cards and a more usable desktop admin workspace */
+#viewBrowse .grid{gap:18px!important;align-items:stretch}
+#viewBrowse .card{height:100%;min-width:0;overflow:hidden;border:1px solid rgba(255,255,255,.10);border-radius:15px;background:linear-gradient(155deg,#1c1d22,#141519);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+#viewBrowse .card:hover{transform:translateY(-3px);border-color:rgba(255,214,10,.35);box-shadow:0 14px 30px rgba(0,0,0,.25)}
+#viewBrowse .card .img{display:block;aspect-ratio:4/3;overflow:hidden;background:#202127}
+#viewBrowse .card .img img{width:100%;height:100%;object-fit:cover;display:block}
+#viewBrowse .card .body{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px 15px 15px}
+#viewBrowse .card .t{font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viewBrowse .card .m{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+#viewBrowse .card .item-rating-summary{margin-top:2px}
+#viewBrowse .card .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
+#viewBrowse .card .lcd{font-size:13px;font-weight:800;white-space:nowrap}
+#viewSpace>.wrap{width:min(100% - 40px,1240px);margin-inline:auto}
+#viewSpace #spaceBody{min-width:0}
+#viewSpace #spaceBody>.sec-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+#viewSpace #spaceBody>.stats{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+#viewSpace #spaceBody .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px;overflow:visible}
+#viewSpace #spaceBody .tab{flex:0 0 auto;white-space:nowrap}
+#viewSpace #spaceBody .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;list-style:none}
+#viewSpace #spaceBody .ri{min-width:0;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+#viewSpace #spaceBody .ri .mm{overflow-wrap:anywhere}
+#viewSpace #spaceBody .ri .acts{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+#viewSpace #spaceBody .activity-table{width:100%;min-width:0!important}
+#viewSpace #spaceBody .activity-table th,#viewSpace #spaceBody .activity-table td{padding:12px 10px;overflow-wrap:anywhere}
+@media(max-width:760px){#viewBrowse .grid{gap:10px!important}#viewBrowse .card{border-radius:12px}#viewBrowse .card .body{padding:10px}#viewBrowse .card .t{font-size:14px}#viewSpace>.wrap{width:calc(100% - 28px)}#viewSpace #spaceBody .list{grid-template-columns:minmax(0,1fr)}#viewSpace #spaceBody .ri{grid-template-columns:48px minmax(0,1fr);gap:9px}#viewSpace #spaceBody .ri .acts{grid-column:1/-1;justify-content:flex-start;width:100%}#viewSpace #spaceBody .activity-table{min-width:720px!important}}
+
 /* Mobile bottom navigation */
 .mobile-bottom-nav{display:none}
 @media(max-width:700px){
@@ -1648,7 +1674,11 @@ footer{border-color:var(--line)!important;color:var(--muted)!important}
 @media(max-width:480px){.brand .campus-logo-mark{width:32px;height:32px;flex-basis:32px}.loader-logo-mark{width:74px;height:74px}}
 @media(prefers-reduced-motion:reduce){.loader-track span{animation:none}}
 </style>
-\n<style id="campusrent-profile-myspace-final">\n#authArea{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:nowrap!important}.my-space-special{white-space:nowrap!important;min-height:38px!important;padding:9px 15px!important;border-radius:7px!important;font-weight:800!important;letter-spacing:.01em!important;box-shadow:0 0 0 1px rgba(255,214,10,.2),0 5px 18px rgba(255,214,10,.10)!important}.profile-name-edit-row{display:flex;align-items:center;gap:8px}.profile-name-edit-row input{flex:1;min-width:0}.profile-name-edit-row input[readonly],#profileCollege[readonly]{opacity:.82;cursor:default}.profile-name-edit-row #editProfileName{flex:0 0 auto;white-space:nowrap}@media(max-width:700px){#authArea{gap:6px!important}.my-space-special{padding:8px 10px!important;min-height:36px!important;font-size:12px!important}.who .nm{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\n</style>\n</head><body>
+
+<style id="campusrent-profile-myspace-final">
+#authArea{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:nowrap!important}.my-space-special{white-space:nowrap!important;min-height:38px!important;padding:9px 15px!important;border-radius:7px!important;font-weight:800!important;letter-spacing:.01em!important;box-shadow:0 0 0 1px rgba(255,214,10,.2),0 5px 18px rgba(255,214,10,.10)!important}.profile-name-edit-row{display:flex;align-items:center;gap:8px}.profile-name-edit-row input{flex:1;min-width:0}.profile-name-edit-row input[readonly],#profileCollege[readonly]{opacity:.82;cursor:default}.profile-name-edit-row #editProfileName{flex:0 0 auto;white-space:nowrap}@media(max-width:700px){#authArea{gap:6px!important}.my-space-special{padding:8px 10px!important;min-height:36px!important;font-size:12px!important}.who .nm{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+</style>
+</head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Starting CampusRent">
   <div class="loader-card">
     <svg class="loader-logo-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M4 17.5 24 7l20 10.5L24 28 4 17.5Z" fill="#ffd60a"/><path d="M11 22.2v10.1c7.8 6.2 18.2 6.2 26 0V22.2L24 32 11 22.2Z" fill="#ffd60a"/><path d="M42 19v12" stroke="#ffd60a" stroke-width="2.8" stroke-linecap="round"/><circle cx="42" cy="34" r="2.6" fill="#ffd60a"/></svg>
