@@ -5099,3 +5099,72 @@ input::placeholder,textarea::placeholder{color:#898779}
  setTimeout(sync,0);
 })();
 </script>
+
+<style id="campusrent-mobile-fit-fix">
+/* Compact, consistent mobile layout across all CampusRent pages. */
+@media(max-width:700px){
+ html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+ main,main>section{width:100%!important;min-width:0!important;max-width:100%!important}
+ #viewBrowse>.wrap,#viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,#viewAssignments>.assignment-centre,#viewHelp>.help-centre{
+  width:calc(100% - 28px)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important
+ }
+ #viewBrowse .premium-hero{padding:20px 0 14px!important;margin:0!important}
+ #viewBrowse .premium-hero-inner{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;height:auto!important;gap:14px!important;
+  width:100%!important;max-width:none!important;padding:0!important;margin:0 auto!important;align-items:start!important
+ }
+ #viewBrowse .hero-copy{min-width:0!important;margin:0!important}
+ #viewBrowse .hero-copy h1{font-size:clamp(2.35rem,10vw,3.6rem)!important;line-height:.98!important}
+ #viewBrowse .hero-copy h2{font-size:clamp(1.35rem,5.5vw,1.8rem)!important;margin-top:8px!important}
+ #viewBrowse .hero-copy .sub{font-size:14px!important;line-height:1.5!important;margin-top:10px!important}
+ #viewBrowse .hero-copy .cta{margin-top:15px!important;gap:9px!important;flex-wrap:wrap!important}
+ #viewBrowse .hero-copy .btn{min-height:44px!important;padding:0 16px!important}
+ #viewBrowse .hero-stats{margin-top:17px!important}
+ #viewBrowse .hero-art{width:100%!important;min-height:0!important;height:auto!important;aspect-ratio:1.55/1!important;border-radius:12px!important}
+ #viewBrowse .hero-sun{width:58%!important;height:auto!important;aspect-ratio:1!important}
+ #viewBrowse .trust-strip{margin:12px 0 18px!important;padding:8px 12px!important}
+ #viewBrowse #browse-grid{padding-top:0!important}
+ #viewBrowse .sec-head{gap:8px!important;padding-bottom:10px!important}
+ #viewBrowse .sec-head h2{font-size:1.35rem!important}
+ #viewBrowse .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #viewBrowse .card{min-width:0!important;max-width:100%!important}
+ #viewBrowse .card .img{aspect-ratio:1.15/1!important}
+ #viewBrowse .home-assignment-promo{margin:18px 0!important;padding:15px!important;gap:12px!important}
+ #viewBrowse .how{margin-top:18px!important}
+ #viewStays .stay-hero,#viewQuickPrint .quick-print-hero,#viewAssignments .assignment-hero{
+  width:100%!important;max-width:100%!important;margin:12px 0 14px!important;padding:18px 14px!important;border-radius:10px!important
+ }
+ #viewStays .stay-hero-copy,#viewQuickPrint .quick-print-hero-copy,#viewAssignments .assignment-hero-copy{
+  min-width:0!important;width:100%!important;max-width:100%!important
+ }
+ #viewStays .stay-hero h1,#viewQuickPrint .quick-print-hero h1,#viewAssignments .assignment-hero h1,#viewHelp .help-heading h1{
+  font-size:clamp(1.7rem,7vw,2.35rem)!important;line-height:1.08!important;overflow-wrap:anywhere!important
+ }
+ #viewStays .stay-intro-row,#viewQuickPrint .quick-print-intro,#viewAssignments .assignment-intro-row{
+  width:100%!important;min-width:0!important;margin:14px 0!important;gap:10px!important
+ }
+ #viewStays .stay-category-grid,#viewStays .stay-grid,#viewQuickPrint .quick-print-grid,#viewAssignments .assignment-grid,#viewHelp .help-grid{
+  width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important
+ }
+ #viewStays .stay-category,#viewStays .stay-listing-card,#viewQuickPrint .quick-print-card,#viewAssignments .assignment-card,#viewHelp .help-grid article{
+  min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important
+ }
+ #viewStays .stay-category strong{font-size:16px!important}
+ #viewQuickPrint .qp-actions,#viewStays .stay-actions,#viewAssignments .assignment-actions{gap:7px!important}
+ #viewQuickPrint .qp-actions .btn,#viewStays .stay-actions .btn,#viewAssignments .assignment-actions .btn{
+  min-width:0!important;max-width:100%!important;white-space:normal!important
+ }
+ #viewHelp .help-centre{padding-top:14px!important;padding-bottom:24px!important}
+ #viewHelp .help-heading{margin-bottom:12px!important}
+ #viewHelp .help-section{margin:8px 0!important;padding:13px!important}
+ #viewSpace #spaceBody{min-width:0!important;width:100%!important}
+ #viewSpace #spaceBody .list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #viewSpace #spaceBody .ri{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+}
+@media(max-width:380px){
+ #viewBrowse>.wrap,#viewStays>.stay-centre,#viewQuickPrint>.quick-print-centre,#viewAssignments>.assignment-centre,#viewHelp>.help-centre{width:calc(100% - 22px)!important}
+ #viewBrowse .premium-hero{padding-top:16px!important}
+ #viewBrowse .hero-art{aspect-ratio:1.4/1!important}
+ #viewBrowse .grid,#viewStays .stay-category-grid,#viewStays .stay-grid,#viewQuickPrint .quick-print-grid,#viewAssignments .assignment-grid,#viewHelp .help-grid,#viewSpace #spaceBody .list{gap:7px!important}
+}
+</style>
