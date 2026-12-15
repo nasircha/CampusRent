@@ -2969,27 +2969,18 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
         <div class="chat-layout" aria-label="Messages inbox">
           <aside class="chat-sidebar">
             <div class="direct-search">
-              <div class="student-search-heading">
-                <span class="student-search-icon" aria-hidden="true">⌕</span>
-                <div><h2>Find a student</h2><p>Start a private conversation on your campus.</p></div>
-              </div>
-              <label for="directUserSearch">STUDENT GMAIL USERNAME</label>
-              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Enter username before @gmail.com" autocomplete="off" spellcheck="false"></div>
-              <small class="student-search-hint">Type at least 3 characters to search verified accounts.</small>
+              <label for="directUserSearch">Find a student</label>
+              <div class="message-search-field"><span aria-hidden="true">⌕</span><input id="directUserSearch" type="search" placeholder="Search Gmail username" autocomplete="off" spellcheck="false"></div>
               <div id="directSearchResults" aria-live="polite"></div>
             </div>
-            <div class="conversation-list-heading"><span>RECENT CHATS</span><small>Private conversations</small></div>
+            <div class="conversation-list-heading"><span>Recent chats</span></div>
             <div id="conversationList">
-              <div class="inbox-empty"><span class="empty-chat-icon">✉</span><strong>Your inbox is ready</strong><small>Message a student from an item, or search their Gmail username above.</small><button class="btn btn-primary" data-action="browse-from-chat">Explore items</button></div>
+              
             </div>
           </aside>
           <section class="chat-window" aria-label="Conversation">
-            <div id="chatHeader" class="chat-header">
-              <div class="chat-welcome-icon">✳</div><div><strong>Your conversations</strong><small>Choose a student to start chatting</small></div>
-            </div>
-            <div id="chatMessages" class="chat-messages">
-              <div class="chat-welcome"><div class="chat-welcome-art"><span>✳</span><i></i><b></b></div><h2>Good conversations start here.</h2><p>Select a chat from your inbox, or find a student by their Gmail username.</p></div>
-            </div>
+            <div id="chatHeader" class="chat-header"></div>
+            <div id="chatMessages" class="chat-messages"></div>
             <form id="chatForm" class="chat-composer" hidden>
               <input id="chatInput" type="text" maxlength="2000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
               <button class="btn btn-primary chat-send-btn" type="submit" aria-label="Send message"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path></svg></button>
@@ -3219,7 +3210,7 @@ function stopChatAutoRefresh() {
 
 async function loadConversations() {
   var list = $('#conversationList');
-  if (list && !list.dataset.loaded) list.innerHTML = '<div class="chat-empty">Loading conversations...</div>';
+  /* Keep the current chat list visible while refreshing. */
   try {
     var data = await api('/messages/direct');
     conversations = [];
@@ -3335,7 +3326,7 @@ function renderConversations() {
     return new Date(bt)-new Date(at);
   });
   if(!chats.length){
-    list.innerHTML='<div class="inbox-empty"><strong>Your inbox is clear</strong><small>Start a conversation from an item or search a student by Gmail username.</small><button class="btn btn-primary" data-action="browse-from-chat">Browse items</button></div>';
+    list.innerHTML='';
     return;
   }
   list.innerHTML=chats.map(function(c){
@@ -3452,7 +3443,7 @@ async function openDirectChat(id, silent) {
     activeDirectChatId=id;
     var cached=directMessageCache[id];
     if(cached) renderDirectMessages(cached,box);
-    else box.innerHTML='<p class="chat-placeholder">Loading messages…</p>';
+    else box.innerHTML='';
     var chat=directChats.find(function(item){return item.id===id});
     var otherName=chat&&((chat.starterId===me().id&&chat.receiver&&chat.receiver.name)||(chat.receiverId===me().id&&chat.starter&&chat.starter.name));
     var otherPhoto=chat&&((chat.starterId===me().id&&chat.receiver&&chat.receiver.profilePhoto)||(chat.receiverId===me().id&&chat.starter&&chat.starter.profilePhoto));
@@ -3861,7 +3852,7 @@ function showView(space, messages, help, assignments, stays, quickPrint) {
   ['navBrowse','navQuickPrint','navMessages','navHelp','navAssignments','navStays'].forEach(function(id){var nav=$('#'+id);if(nav)nav.removeAttribute('aria-current')});
   if(space){$('#navSpace').setAttribute('aria-current','page');$('#navAdmin').hidden=!ui.adminNav;renderSpace();}
   else {ui.adminNav=false;$('#navAdmin').hidden=true;}
-  if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){if(!conversations.length)$('#conversationList').innerHTML='<div class="chat-empty">Your conversations will appear here.</div>';if(!activeDirectChatId){$('#chatHeader').textContent='Select a conversation';$('#chatMessages').innerHTML='<p class="chat-placeholder">Your messages will appear here when you select a conversation.</p>';$('#chatForm').hidden=true;}loadConversations().catch(function(error){$('#conversationList').innerHTML='<p class="chat-placeholder">Could not load conversations. Please try again.</p>';toast(error.message);});}}
+  if(messages){$('#navMessages').setAttribute('aria-current','page');if(!activeDirectChatId)setMobileInboxFullscreen(true);if(me()){loadConversations().then(function(){if(!activeDirectChatId&&directChats.length){var latest=directChats.slice().sort(function(a,b){return new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt)});openDirectChat(latest[0].id,false);}}).catch(function(error){toast(error.message);});}}
   else if(assignments){$('#navAssignments').setAttribute('aria-current','page');loadAssignmentPosts();}
   else if(stays){$('#navStays').setAttribute('aria-current','page');loadStays();}
   else if(quickPrint){$('#navQuickPrint').setAttribute('aria-current','page');loadQuickPrint();}
