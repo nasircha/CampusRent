@@ -3140,20 +3140,20 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <a class="btn btn-primary" href="#my-space" data-action="open-my-space" style="display:flex;justify-content:center;margin:12px 0 16px">Open My Space →</a>
     <div class="profile-photo-field"><div id="profilePhotoPreview" class="profile-photo-preview">S</div><div class="profile-photo-controls"><label for="profilePhotoInput">Profile photo</label><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Square avatar · max 2 MB. Large photos are automatically fitted.</small></div></div>
     <div class="field"><label for="profileName">Display Name</label><input id="profileName" name="name" autocomplete="name" maxlength="80" required></div>
-    <div class="field"><label for="profileCollege">College or University</label><select id="profileCollege" required><option value="Integral University Lucknow">Integral University Lucknow</option><option value="Parul University Vadodara">Parul University Vadodara</option></select></div>
+    <div class="field"><label for="profileCollege">College or University</label><input id="profileCollege" list="campusCollegeOptions" autocomplete="off" placeholder="Search your college" required><p class="hint campus-college-status" id="profileCollegeStatus" hidden>College not found. <a class="linkbtn" target="_blank" rel="noopener" href="mailto:mdnasirhussain121@gmail.com">Add your college</a></p></div>
     <div class="field"><label for="profileEmail">Logged-in Email</label><input id="profileEmail" type="email" readonly aria-readonly="true"></div>
     <p id="profileRole" class="hint" role="status" hidden></p>
     <p id="profileErr" class="err" role="alert"></p>
     <div class="logout-actions"><button type="button" class="btn btn-danger" data-action="logout">Log out</button><button type="button" class="btn" data-action="close">Cancel</button><button type="submit" class="btn btn-primary" id="profileSave">Save profile</button></div>
   </form>
 </dialog>
-
+<datalist id="campusCollegeOptions"><option value="Integral University Lucknow"></option><option value="Parul University Vadodara"></option><option value="Lakshmi Narain College of Technology, Bhopal"></option><option value="VIT Vellore, Tamil Nadu"></option><option value="VIT-AP University, Amaravati, Andhra Pradesh"></option></datalist>
 <dialog id="dlgAuth" aria-labelledby="authTitle">
   <form id="authForm" class="dlg" novalidate>
     <div class="dlg-head"><h2 id="authTitle">Log in</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>
     <p id="authHint" class="hint"></p>
     <div class="field" data-signup><label for="aName">Full name</label><input id="aName" autocomplete="name"></div>
-    <div class="field" data-signup><label for="aCollege">College or University</label><select id="aCollege" required><option value="Integral University Lucknow" selected>Integral University Lucknow</option><option value="Parul University Vadodara">Parul University Vadodara</option></select></div>
+    <div class="field" data-signup><label for="aCollege">College or University</label><input id="aCollege" list="campusCollegeOptions" autocomplete="off" placeholder="Search your college" required><p class="hint campus-college-status" id="aCollegeStatus" hidden>College not found. <a class="linkbtn" target="_blank" rel="noopener" href="mailto:mdnasirhussain121@gmail.com">Add your college</a></p></div>
     <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email"></div>
     <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
     <p id="forgotPasswordLink" class="switch" hidden>
@@ -4048,11 +4048,25 @@ $('#profilePhotoInput').addEventListener('change',function(){var file=this.files
 $('#profileForm').addEventListener('submit',async function(e){
   e.preventDefault();var name=$('#profileName').value.trim(),college=$('#profileCollege').value,photo=$('#profilePhotoInput').files&&$('#profilePhotoInput').files[0];$('#profileErr').textContent='';
   if(name.length<2)return $('#profileErr').textContent='Name must be at least 2 characters.';
+  if(!isKnownCampusCollege(college))return $('#profileErr').textContent='College not found. Use Add your college to request it.';
   if(photo&&photo.size>5*1024*1024)return $('#profileErr').textContent='Photo must be smaller than 5 MB.';
   var save=$('#profileSave');save.disabled=true;save.textContent='Saving...';
   try{if(photo){var fd=new FormData();fd.append('photo',photo);var uploaded=await api('/auth/me/photo',{method:'POST',body:fd});state.user=uploaded.user;}var data=await api('/auth/me',{method:'PATCH',body:JSON.stringify({name:name,college:college})});state.user=data.user;renderHeader();$('#dlgProfile').close();toast('Profile updated. Showing listings for '+college+'.');await refresh();if(location.hash==='#assignments')await loadAssignmentPosts();if(location.hash==='#stays')await loadStays();if(location.hash==='#quick-print')await loadQuickPrint();if(location.hash==='#my-space')renderSpace();}
   catch(ex){$('#profileErr').textContent=ex.message;}finally{save.disabled=false;save.textContent='Save profile';}
 });
+var campusCollegeNames=['Integral University Lucknow','Parul University Vadodara','Lakshmi Narain College of Technology, Bhopal','VIT Vellore, Tamil Nadu','VIT-AP University, Amaravati, Andhra Pradesh'];
+function isKnownCampusCollege(value){return campusCollegeNames.some(function(name){return name.toLowerCase()===String(value||'').trim().toLowerCase()})}
+function wireCampusCollegeSearch(inputId,statusId){
+  var input=document.getElementById(inputId),status=document.getElementById(statusId);if(!input||!status)return;
+  input.addEventListener('input',function(){
+    var value=input.value.trim(),known=isKnownCampusCollege(value);
+    status.hidden=!value||known;
+    var link=status.querySelector('a');
+    if(link){link.href='mailto:mdnasirhussain121@gmail.com?subject='+encodeURIComponent('Add college to CampusRent: '+value)+'&body='+encodeURIComponent('Please add this college to CampusRent:\n\n'+value+'\n\nThank you.');}
+  });
+}
+wireCampusCollegeSearch('aCollege','aCollegeStatus');
+wireCampusCollegeSearch('profileCollege','profileCollegeStatus');
 var authSubmitting=false;
 $('#authForm').addEventListener('submit',async function(e){
   e.preventDefault();
@@ -4069,6 +4083,7 @@ $('#authForm').addEventListener('submit',async function(e){
       otp=$('#aOtp').value.trim();
 
   if(su&&name.length<2)return err('Enter your full name.');
+  if(su&&!isKnownCampusCollege(college))return err('College not found. Use Add your college to request it.');
   if(!/^\S+@\S+\.\S+$/.test(email))return err('Enter a valid email address.');
   if(ui.authMode==='forgot'||ui.authMode==='reset'){
   try{
