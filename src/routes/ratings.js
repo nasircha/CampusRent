@@ -7,6 +7,8 @@ router.get('/:itemId', async (req, res, next) => {
   try {
     const item = await prisma.item.findUnique({ where: { id: req.params.itemId }, select: { id: true, status: true } });
     if (!item || item.status === 'deleted') return res.status(404).json({ error: 'Listing not found.' });
+    const fullItem = await prisma.item.findUnique({ where: { id: item.id }, select: { listingType: true } });
+    if (fullItem && fullItem.listingType === 'SELL') return res.json({ average: 0, count: 0, myRating: null, canRate: false, isOwner: false });
     const summary = await prisma.itemRating.aggregate({ where: { itemId: item.id }, _avg: { stars: true }, _count: { _all: true } });
     let myRating = null, canRate = false, isOwner = false;
     const header = req.headers.authorization || '';
@@ -35,6 +37,7 @@ router.put('/:itemId', requireAuth, async (req, res, next) => {
     if (!parsed.success) return res.status(400).json({ error: 'Choose a rating from 1 to 5 stars.' });
     const item = await prisma.item.findUnique({ where: { id: req.params.itemId }, select: { id: true, ownerId: true, status: true } });
     if (!item || item.status === 'deleted') return res.status(404).json({ error: 'Listing not found.' });
+    if (item.listingType === 'SELL') return res.status(403).json({ error: 'Sale listings cannot be rated. Ratings are only for rentals.' });
     if (item.ownerId === req.user.id) return res.status(403).json({ error: 'You cannot rate your own listing.' });
     const returnedRental = await prisma.rental.findFirst({ where: { itemId: item.id, renterId: req.user.id, status: 'returned' }, select: { id: true } });
     if (!returnedRental) return res.status(403).json({ error: 'You can rate this item only after your rental has been marked as returned.' });
