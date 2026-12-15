@@ -3140,7 +3140,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <a class="btn btn-primary" href="#my-space" data-action="open-my-space" style="display:flex;justify-content:center;margin:12px 0 16px">Open My Space →</a>
     <div class="profile-photo-field"><div id="profilePhotoPreview" class="profile-photo-preview">S</div><div class="profile-photo-controls"><label for="profilePhotoInput">Profile photo</label><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Square avatar · max 2 MB. Large photos are automatically fitted.</small></div></div>
     <div class="field"><label for="profileName">Display Name</label><input id="profileName" name="name" autocomplete="name" maxlength="80" required></div>
-    <div class="field"><label for="profileCollege">College or University</label><input id="profileCollege" type="text" readonly aria-readonly="true" placeholder="Not added"></div>
+    <div class="field"><label for="profileCollege">College or University</label><select id="profileCollege" required><option value="Integral University Lucknow">Integral University Lucknow</option><option value="Parul University Vadodara">Parul University Vadodara</option></select></div>
     <div class="field"><label for="profileEmail">Logged-in Email</label><input id="profileEmail" type="email" readonly aria-readonly="true"></div>
     <p id="profileRole" class="hint" role="status" hidden></p>
     <p id="profileErr" class="err" role="alert"></p>
@@ -3153,7 +3153,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     <div class="dlg-head"><h2 id="authTitle">Log in</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>
     <p id="authHint" class="hint"></p>
     <div class="field" data-signup><label for="aName">Full name</label><input id="aName" autocomplete="name"></div>
-    <div class="field" data-signup><label for="aCollege">College or University</label><select id="aCollege" required><option value="Integral University Lucknow" selected>Integral University Lucknow</option></select></div>
+    <div class="field" data-signup><label for="aCollege">College or University</label><select id="aCollege" required><option value="Integral University Lucknow" selected>Integral University Lucknow</option><option value="Parul University Vadodara">Parul University Vadodara</option></select></div>
     <div class="field"><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email"></div>
     <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
     <p id="forgotPasswordLink" class="switch" hidden>
@@ -3736,7 +3736,7 @@ async function loadAssignmentPosts(){
   if(!assignmentPostsLoaded&&!assignmentPosts.length){
     box.innerHTML='<div class="assignment-empty" aria-live="polite">No assignment posts yet.</div>';
   }
-  assignmentPostsLoading=api("/assignments").then(function(data){
+  assignmentPostsLoading=api("/assignments"+(me()&&me().college?"?college="+encodeURIComponent(me().college):"")).then(function(data){
     assignmentPosts=data.posts||[];
     assignmentPostsLoaded=true;
     renderAssignmentPosts();
@@ -4046,11 +4046,11 @@ $('#forgotPasswordBtn').addEventListener('click',function(e){
 async function afterAuth(isNewSignup){await refresh();var p=ui.pending;ui.pending=null;$('#authForm').reset();$('#dlgAuth').close();toast('Welcome, '+me().name.split(' ')[0]+'.');if(p==='space'){if(location.hash==='#my-space')route();else goToView('my-space')}else if(p==='list')openList();else if(p&&p.item)openItem(p.item);else if(location.hash==='#my-space')route();if(isNewSignup){if(!$('#dlgWelcome').open)$('#dlgWelcome').showModal()}}
 $('#profilePhotoInput').addEventListener('change',function(){var file=this.files&&this.files[0],preview=$('#profilePhotoPreview');if(!file){preview.innerHTML=me()&&me().profilePhoto?'<img src="'+esc(me().profilePhoto)+'" alt="Profile photo">':esc((me()&&me().name||'S').charAt(0).toUpperCase());return;}if(file.size>5*1024*1024){this.value='';$('#profileErr').textContent='Photo must be smaller than 2 MB.';return;}var reader=new FileReader();reader.onload=function(){preview.innerHTML='<img src="'+reader.result+'" alt="Selected profile photo">'};reader.readAsDataURL(file);});
 $('#profileForm').addEventListener('submit',async function(e){
-  e.preventDefault();var name=$('#profileName').value.trim(),photo=$('#profilePhotoInput').files&&$('#profilePhotoInput').files[0];$('#profileErr').textContent='';
+  e.preventDefault();var name=$('#profileName').value.trim(),college=$('#profileCollege').value,photo=$('#profilePhotoInput').files&&$('#profilePhotoInput').files[0];$('#profileErr').textContent='';
   if(name.length<2)return $('#profileErr').textContent='Name must be at least 2 characters.';
   if(photo&&photo.size>5*1024*1024)return $('#profileErr').textContent='Photo must be smaller than 5 MB.';
   var save=$('#profileSave');save.disabled=true;save.textContent='Saving...';
-  try{if(photo){var fd=new FormData();fd.append('photo',photo);var uploaded=await api('/auth/me/photo',{method:'POST',body:fd});state.user=uploaded.user;}var data=await api('/auth/me',{method:'PATCH',body:JSON.stringify({name:name})});state.user=data.user;renderHeader();$('#dlgProfile').close();toast('Profile updated successfully.');if(location.hash==='#my-space')renderSpace();}
+  try{if(photo){var fd=new FormData();fd.append('photo',photo);var uploaded=await api('/auth/me/photo',{method:'POST',body:fd});state.user=uploaded.user;}var data=await api('/auth/me',{method:'PATCH',body:JSON.stringify({name:name,college:college})});state.user=data.user;renderHeader();$('#dlgProfile').close();toast('Profile updated. Showing listings for '+college+'.');await refresh();if(location.hash==='#assignments')await loadAssignmentPosts();if(location.hash==='#stays')await loadStays();if(location.hash==='#quick-print')await loadQuickPrint();if(location.hash==='#my-space')renderSpace();}
   catch(ex){$('#profileErr').textContent=ex.message;}finally{save.disabled=false;save.textContent='Save profile';}
 });
 var authSubmitting=false;
@@ -4216,7 +4216,7 @@ document.addEventListener('click', async function(e) {
       if(!me()){openAuth('login','Log in to view your profile.');break;}
       $('#profileName').value=me()?me().name:'';
       $('#profilePhotoInput').value='';$('#profilePhotoPreview').innerHTML=me()&&me().profilePhoto?'<img src="'+esc(me().profilePhoto)+'" alt="Profile photo">':esc((me()&&me().name||'S').charAt(0).toUpperCase());
-      $('#profileCollege').value=me()&&me().college?me().college:'Not added';
+      $('#profileCollege').value=me()&&me().college?me().college:'Integral University Lucknow';
       $('#profileEmail').value=me()?me().email:'';
       $('#profileErr').textContent='';
       var isPlatformOwner=String(me()&&me().email||'').trim().toLowerCase()==='mdnasirhussain121@gmail.com';
@@ -4228,7 +4228,7 @@ document.addEventListener('click', async function(e) {
         state.user=data.user;
         $('#profileName').value=data.user.name||'';
         $('#profilePhotoPreview').innerHTML=data.user.profilePhoto?'<img src="'+esc(data.user.profilePhoto)+'" alt="Profile photo">':esc((data.user.name||'S').charAt(0).toUpperCase());
-        $('#profileCollege').value=data.user.college&&data.user.college.trim()?data.user.college:'Not added';
+        $('#profileCollege').value=data.user.college&&data.user.college.trim()?data.user.college:'Integral University Lucknow';
         $('#profileEmail').value=data.user.email||'';
         var owner=String(data.user.email||'').trim().toLowerCase()==='mdnasirhussain121@gmail.com';
         $('#profileRole').hidden=!owner;
