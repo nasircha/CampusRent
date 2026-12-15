@@ -3557,10 +3557,22 @@ if(window.visualViewport){
 window.addEventListener('resize',updateChatVisualViewport);
 
 var directMessageCache = Object.create(null);
+function formatDirectMessageTime(value){
+  var d=new Date(value);
+  if(!value||isNaN(d.getTime()))return '';
+  var now=new Date(),time=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===now.toDateString())return time;
+  var yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+  if(d.toDateString()===yesterday.toDateString())return 'Yesterday · '+time;
+  return d.toLocaleDateString([], {day:'numeric',month:'short'})+' · '+time;
+}
 function renderDirectMessages(data, box) {
   var html=(data.messages||[]).map(function(m){
     var mine=m.senderId===me().id;
-    return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><small>'+formatMessageTime(m.createdAt)+'</small>'+(mine&&m.seenAt?'<span> · ✦ Seen</span>':'')+'</div></div></div>';
+    var date=new Date(m.createdAt);
+    var fullDate=!isNaN(date.getTime())?date.toLocaleString(): '';
+    var seen=mine&&m.seenAt;
+    return '<div class="chat-message-row '+(mine?'mine':'other')+'"><div class="chat-bubble '+(mine?'mine':'other')+'"><div class="chat-message-text">'+esc(m.body)+'</div><div class="chat-message-meta"><time datetime="'+esc(m.createdAt||'')+'" title="'+esc(fullDate)+'">'+esc(formatDirectMessageTime(m.createdAt))+'</time>'+(seen?'<span class="chat-seen-status" title="Seen '+esc(new Date(m.seenAt).toLocaleString())+'">Seen <span aria-hidden="true">✓✓</span></span>':'')+'</div></div></div>';
   }).join('')||'<p class="chat-placeholder">No messages yet. Say hello!</p>';
   box.innerHTML=html;
 }
@@ -5242,4 +5254,16 @@ input::placeholder,textarea::placeholder{color:#898779}
 .assignment-contact-btn:hover span{transform:translateX(4px)}
 @media(max-width:700px){.assignment-card{padding:15px;border-radius:12px}.assignment-card:hover{transform:none}.assignment-sample-image{height:190px}.assignment-actions .assignment-contact-btn{min-height:45px}}
 @media(prefers-reduced-motion:reduce){.assignment-card,.assignment-contact-btn span{transition:none}}
+</style>
+
+<style id="campusrent-chat-time-seen-visibility">
+#chatMessages .chat-message-row{margin:7px 0!important}
+#chatMessages .chat-bubble{padding:9px 12px 7px!important}
+#chatMessages .chat-message-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-height:16px!important;margin-top:5px!important;color:#c5c0ae!important;opacity:1!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap!important}
+#chatMessages .chat-message-meta time{display:inline-block!important;color:#c5c0ae!important;font-size:11px!important;font-weight:500!important;visibility:visible!important;opacity:1!important}
+#chatMessages .chat-seen-status{display:inline-flex!important;align-items:center!important;gap:3px!important;color:#f2d16a!important;font-size:10px!important;font-weight:750!important;visibility:visible!important;opacity:1!important}
+#chatMessages .chat-seen-status span{letter-spacing:-2px!important;font-size:12px!important}
+#chatMessages .chat-bubble.mine .chat-message-meta time{color:#d2c9a9!important}
+#chatMessages .chat-bubble.other .chat-message-meta time{color:#b9b8ae!important}
+@media(max-width:700px){#chatMessages .chat-message-meta{font-size:11px!important}#chatMessages .chat-message-meta time{font-size:11px!important}}
 </style>
