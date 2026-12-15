@@ -1648,7 +1648,7 @@ footer{border-color:var(--line)!important;color:var(--muted)!important}
 @media(max-width:480px){.brand .campus-logo-mark{width:32px;height:32px;flex-basis:32px}.loader-logo-mark{width:74px;height:74px}}
 @media(prefers-reduced-motion:reduce){.loader-track span{animation:none}}
 </style>
-</head><body>
+\n<style id="campusrent-profile-myspace-final">\n#authArea{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:nowrap!important}.my-space-special{white-space:nowrap!important;min-height:38px!important;padding:9px 15px!important;border-radius:7px!important;font-weight:800!important;letter-spacing:.01em!important;box-shadow:0 0 0 1px rgba(255,214,10,.2),0 5px 18px rgba(255,214,10,.10)!important}.profile-name-edit-row{display:flex;align-items:center;gap:8px}.profile-name-edit-row input{flex:1;min-width:0}.profile-name-edit-row input[readonly],#profileCollege[readonly]{opacity:.82;cursor:default}.profile-name-edit-row #editProfileName{flex:0 0 auto;white-space:nowrap}@media(max-width:700px){#authArea{gap:6px!important}.my-space-special{padding:8px 10px!important;min-height:36px!important;font-size:12px!important}.who .nm{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}\n</style>\n</head><body>
 <div id="appLoader" role="status" aria-live="polite" aria-label="Starting CampusRent">
   <div class="loader-card">
     <svg class="loader-logo-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M4 17.5 24 7l20 10.5L24 28 4 17.5Z" fill="#ffd60a"/><path d="M11 22.2v10.1c7.8 6.2 18.2 6.2 26 0V22.2L24 32 11 22.2Z" fill="#ffd60a"/><path d="M42 19v12" stroke="#ffd60a" stroke-width="2.8" stroke-linecap="round"/><circle cx="42" cy="34" r="2.6" fill="#ffd60a"/></svg>
@@ -3172,10 +3172,10 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <form id="profileForm" class="dlg" novalidate>
     <div class="dlg-head"><h2 id="profileTitle">Your profile</h2><button type="button" class="x" data-action="close" aria-label="Close">&times;</button></div>
     <p class="hint">Your account details.</p>
-    <a class="btn btn-primary" href="#my-space" data-action="open-my-space" style="display:flex;justify-content:center;margin:12px 0 16px">Open My Space →</a>
+    
     <div class="profile-photo-field"><div id="profilePhotoPreview" class="profile-photo-preview">S</div><div class="profile-photo-controls"><label for="profilePhotoInput">Profile photo</label><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small>Square avatar · max 2 MB. Large photos are automatically fitted.</small></div></div>
-    <div class="field"><label for="profileName">Display Name</label><input id="profileName" name="name" autocomplete="name" maxlength="80" required></div>
-    <div class="field"><label for="profileCollege">College or University</label><input id="profileCollege" autocomplete="off" placeholder="Type to search college or university" aria-autocomplete="list" aria-expanded="false" aria-controls="profileCollegeResults" required><div class="campus-college-results" id="profileCollegeResults" role="listbox" hidden></div><p class="hint campus-college-status" id="profileCollegeStatus" hidden></p></div>
+    <div class="field"><label for="profileName">Display Name</label><div class="profile-name-edit-row"><input id="profileName" name="name" autocomplete="off" maxlength="80" readonly required><button type="button" class="btn btn-sm" id="editProfileName">Edit name</button></div></div>
+    <div class="field"><label for="profileCollege">College or University</label><input id="profileCollege" autocomplete="off" readonly aria-readonly="true"></div>
     <div class="field"><label for="profileEmail">Logged-in Email</label><input id="profileEmail" type="email" readonly aria-readonly="true"></div>
     <p id="profileRole" class="hint" role="status" hidden></p>
     <p id="profileErr" class="err" role="alert"></p>
@@ -3658,7 +3658,7 @@ function phSvg(cat){return '<svg viewBox="0 0 120 90" fill="none" stroke="curren
 function imgHtml(it){var photos=it&&it.photos&&it.photos.length?it.photos:(it&&it.photo?[it.photo]:[]);if(photos.length)return '<img src="'+esc(photos[0])+'" alt="" loading="lazy">';return '<span class="ph">'+phSvg(it?it.cat:'other')+'</span>'}
 function statusPill(it){if(it.status==='rented')return '<span class="pill">Rented out</span>';if(it.status==='paused')return '<span class="pill">Paused</span>';return '<span class="pill ok">Available</span>'}
 function avatarMarkup(user,cls){var name=String(user&&user.name||'Student'),photo=user&&user.profilePhoto;return '<span class="'+(cls||'avatar')+'">'+(photo?'<img src="'+esc(photo)+'" alt="">':esc(name.trim().charAt(0).toUpperCase()||'S'))+'</span>'}
-function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<button type="button" class="who" data-action="edit-profile" title="Your profile">'+avatarMarkup(u,'avatar')+'<span class="nm">'+esc(u.name)+'</span></button>'}else a.innerHTML='<button class="btn btn-sm" data-action="open-login">Log in</button><button class="btn btn-sm btn-primary" data-action="open-signup">Sign up</button>';var mobileAdmin=$('#mobileAdminAction');if(mobileAdmin)mobileAdmin.hidden=!(u&&u.isAdmin)}
+function renderHeader(){var u=me(),a=$('#authArea');if(u){a.innerHTML='<a class="btn btn-sm btn-primary my-space-special" href="#my-space" data-action="open-my-space">My Space</a><button type="button" class="who" data-action="edit-profile" title="Your profile">'+avatarMarkup(u,'avatar')+'<span class="nm">'+esc(u.name)+'</span></button>'}else a.innerHTML='<button class="btn btn-sm" data-action="open-login">Log in</button><button class="btn btn-sm btn-primary" data-action="open-signup">Sign up</button>';var mobileAdmin=$('#mobileAdminAction');if(mobileAdmin)mobileAdmin.hidden=!(u&&u.isAdmin)}
 function visibleItems(){var u=me();var college=function(v){return String(v||'').trim().toLowerCase().replace(/\s+/g,' ')};var myCollege=college(u&&u.college);return state.items.filter(function(i){if(i.status==='paused')return false;if(u&&u.isAdmin)return true;if(!myCollege)return true;return college(i.ownerCollege)===myCollege})}
 function renderReadout(){var v=visibleItems(),out=v.filter(function(i){return i.status==='rented'}).length;$('#rdOpen').textContent=v.length;$('#rdOut').textContent=out}
 function renderKeys(){var v=visibleItems(),html='<button class="key" data-action="key" data-cat="all" aria-pressed="'+(ui.cat==='all')+'">All<span class="n">'+v.length+'</span></button>';CATS.forEach(function(c){var n=v.filter(function(i){return i.cat===c.id}).length;html+='<button class="key" data-action="key" data-cat="'+c.id+'" aria-pressed="'+(ui.cat===c.id)+'">'+esc(c.label)+'<span class="n">'+n+'</span></button>'});$('#keys').innerHTML=html}
@@ -4078,14 +4078,15 @@ $('#forgotPasswordBtn').addEventListener('click',function(e){
   $('#authErr').textContent='';
 });
 async function afterAuth(isNewSignup){await refresh();var p=ui.pending;ui.pending=null;$('#authForm').reset();$('#dlgAuth').close();toast('Welcome, '+me().name.split(' ')[0]+'.');if(p==='space'){if(location.hash==='#my-space')route();else goToView('my-space')}else if(p==='list')openList();else if(p&&p.item)openItem(p.item);else if(location.hash==='#my-space')route();if(isNewSignup){if(!$('#dlgWelcome').open)$('#dlgWelcome').showModal()}}
+$('#editProfileName').addEventListener('click',function(){var field=$('#profileName');field.readOnly=false;field.focus();field.select();this.textContent='Editing';});
 $('#profilePhotoInput').addEventListener('change',function(){var file=this.files&&this.files[0],preview=$('#profilePhotoPreview');if(!file){preview.innerHTML=me()&&me().profilePhoto?'<img src="'+esc(me().profilePhoto)+'" alt="Profile photo">':esc((me()&&me().name||'S').charAt(0).toUpperCase());return;}if(file.size>5*1024*1024){this.value='';$('#profileErr').textContent='Photo must be smaller than 2 MB.';return;}var reader=new FileReader();reader.onload=function(){preview.innerHTML='<img src="'+reader.result+'" alt="Selected profile photo">'};reader.readAsDataURL(file);});
 $('#profileForm').addEventListener('submit',async function(e){
-  e.preventDefault();var name=$('#profileName').value.trim(),college=$('#profileCollege').value,photo=$('#profilePhotoInput').files&&$('#profilePhotoInput').files[0];$('#profileErr').textContent='';
+  e.preventDefault();var name=$('#profileName').value.trim(),college=me()&&me().college||'',photo=$('#profilePhotoInput').files&&$('#profilePhotoInput').files[0];$('#profileErr').textContent='';
   if(name.length<2)return $('#profileErr').textContent='Name must be at least 2 characters.';
-  if(!isKnownCampusCollege(college))return $('#profileErr').textContent='College not found. Use Add your college to request it.';
+  
   if(photo&&photo.size>5*1024*1024)return $('#profileErr').textContent='Photo must be smaller than 5 MB.';
   var save=$('#profileSave');save.disabled=true;save.textContent='Saving...';
-  try{if(photo){var fd=new FormData();fd.append('photo',photo);var uploaded=await api('/auth/me/photo',{method:'POST',body:fd});state.user=uploaded.user;}var data=await api('/auth/me',{method:'PATCH',body:JSON.stringify({name:name,college:college})});state.user=data.user;renderHeader();$('#dlgProfile').close();toast('Profile updated. Showing listings for '+college+'.');await refresh();if(location.hash==='#assignments')await loadAssignmentPosts();if(location.hash==='#stays')await loadStays();if(location.hash==='#quick-print')await loadQuickPrint();if(location.hash==='#my-space')renderSpace();}
+  try{if(photo){var fd=new FormData();fd.append('photo',photo);var uploaded=await api('/auth/me/photo',{method:'POST',body:fd});state.user=uploaded.user;}var data=await api('/auth/me',{method:'PATCH',body:JSON.stringify({name:name})});state.user=data.user;renderHeader();$('#dlgProfile').close();toast('Profile updated.');await refresh();if(location.hash==='#assignments')await loadAssignmentPosts();if(location.hash==='#stays')await loadStays();if(location.hash==='#quick-print')await loadQuickPrint();if(location.hash==='#my-space')renderSpace();}
   catch(ex){$('#profileErr').textContent=ex.message;}finally{save.disabled=false;save.textContent='Save profile';}
 });
 var campusCollegeNames=['Integral University Lucknow','Parul University Vadodara','Lakshmi Narain College of Technology, Bhopal','VIT Vellore, Tamil Nadu','VIT-AP University, Amaravati, Andhra Pradesh'];
@@ -4299,12 +4300,12 @@ document.addEventListener('click', async function(e) {
       $('#profileRole').hidden=!isPlatformOwner;
       if(isPlatformOwner)$('#profileRole').textContent='Checking admin access...';
       if (!$('#dlgProfile').open) $('#dlgProfile').showModal();
-      $('#profileName').focus();
+      $('#profileName').readOnly=true;$('#editProfileName').textContent='Edit name';
       api('/auth/me').then(function(data){
         state.user=data.user;
         $('#profileName').value=data.user.name||'';
         $('#profilePhotoPreview').innerHTML=data.user.profilePhoto?'<img src="'+esc(data.user.profilePhoto)+'" alt="Profile photo">':esc((data.user.name||'S').charAt(0).toUpperCase());
-        $('#profileCollege').value=data.user.college&&data.user.college.trim()?data.user.college:'Integral University Lucknow';
+        $('#profileCollege').value=data.user.college&&data.user.college.trim()?data.user.college:'Integral University Lucknow';$('#profileCollege').readOnly=true;
         $('#profileEmail').value=data.user.email||'';
         var owner=String(data.user.email||'').trim().toLowerCase()==='mdnasirhussain121@gmail.com';
         $('#profileRole').hidden=!owner;
